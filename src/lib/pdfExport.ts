@@ -1,38 +1,16 @@
-import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
 
-export async function exportElementToPdf(
-  element: HTMLElement,
-  filename: string,
-): Promise<void> {
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: '#ffffff',
-    logging: false,
-    windowWidth: element.scrollWidth,
-    windowHeight: element.scrollHeight,
-  })
-
-  const imgData = canvas.toDataURL('image/png')
-  const imgWidth = 210
-  const pageHeight = 297
-  const imgHeight = (canvas.height * imgWidth) / canvas.width
+export function exportMockPdf(filename: string, lines: string[]): void {
   const pdf = new jsPDF('p', 'mm', 'a4')
-
-  let heightLeft = imgHeight
-  let position = 0
-
-  pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-  heightLeft -= pageHeight
-
-  while (heightLeft > 0) {
-    position -= pageHeight
-    pdf.addPage()
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-    heightLeft -= pageHeight
+  let y = 20
+  for (const line of lines) {
+    if (y > 270) {
+      pdf.addPage()
+      y = 20
+    }
+    pdf.setFontSize(12)
+    pdf.text(line, 15, y)
+    y += 8
   }
-
-  const safeName = filename || 'document.pdf'
-  pdf.save(safeName)
+  pdf.save(filename || 'document.pdf')
 }

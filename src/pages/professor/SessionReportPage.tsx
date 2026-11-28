@@ -8,7 +8,7 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
 import { api } from '@/lib/api'
-import { exportElementToPdf } from '@/lib/pdfExport'
+import { exportMockPdf } from '@/lib/pdfExport'
 import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import type {
   Session, SessionStats, TimelinePoint, TopCluster,
@@ -32,7 +32,6 @@ export default function SessionReportPage() {
   const [reportGenerating, setReportGenerating] = useState(false)
   const [reportGenStatus, setReportGenStatus] = useState<string | null>(null)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const reportPageRef = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
     if (!sessionId) return
@@ -94,10 +93,18 @@ export default function SessionReportPage() {
       setReportError(false)
 
       setTimeout(() => {
-        if (reportPageRef.current) {
-          exportElementToPdf(reportPageRef.current, `리포트_${session.title}.pdf`).catch(() => {})
-        }
-      }, 500)
+        const lines = [
+          `[수업 분석 리포트] ${session.title}`,
+          '',
+          `참여 학생: ${mockReport.participantCount}명`,
+          `총 질문: ${mockReport.questionCount}개`,
+          `생성일: ${new Date().toLocaleString('ko-KR')}`,
+          '',
+          '--- 주요 클러스터 ---',
+          ...mockReport.topClusters.map((c, i) => `${i + 1}. ${c.title} (질문 ${c.questionCount}개, 이해도 ${c.confusionScore}점)`),
+        ]
+        exportMockPdf(`리포트_${session.title}.pdf`, lines)
+      }, 300)
     }, 2000)
   }
 
@@ -134,7 +141,7 @@ export default function SessionReportPage() {
   }
 
   return (
-    <div className={styles.page} ref={reportPageRef}>
+    <div className={styles.page}>
       <button className={styles.backLink} onClick={() => navigate('/professor/dashboard')}>
         <ChevronLeft size={16} />
         대시보드로 돌아가기
@@ -288,16 +295,18 @@ export default function SessionReportPage() {
             <button
               className={styles.pdfBtn}
               disabled={pdfLoading}
-              onClick={async () => {
-                if (!reportPageRef.current) return
-                setPdfLoading(true)
-                try {
-                  await exportElementToPdf(reportPageRef.current, `리포트_${session?.title ?? sessionId}.pdf`)
-                } catch {
-                  alert('PDF 생성에 실패했습니다.')
-                } finally {
-                  setPdfLoading(false)
-                }
+              onClick={() => {
+                if (!report) return
+                const lines = [
+                  `[수업 분석 리포트] ${session?.title ?? ''}`,
+                  '',
+                  `참여 학생: ${report.participantCount}명`,
+                  `총 질문: ${report.questionCount}개`,
+                  '',
+                  '--- 주요 클러스터 ---',
+                  ...report.topClusters.map((c, i) => `${i + 1}. ${c.title} (질문 ${c.questionCount}개, 이해도 ${c.confusionScore}점)`),
+                ]
+                exportMockPdf(`리포트_${session?.title ?? sessionId}.pdf`, lines)
               }}
             >
               <Download size={14} />

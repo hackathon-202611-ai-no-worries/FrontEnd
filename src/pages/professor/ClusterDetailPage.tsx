@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ChevronLeft, MessageCircle, Brain, Heart, Download, Send,
   Loader2, AlertTriangle, Sparkles, ArrowLeft, Square, CheckCircle2,
 } from 'lucide-react'
 import { api } from '@/lib/api'
-import { exportElementToPdf } from '@/lib/pdfExport'
+import { exportMockPdf } from '@/lib/pdfExport'
 import type { ClusterDetail, ExplanationDraft } from '@/types/api'
 import styles from './ClusterDetailPage.module.css'
 
@@ -36,7 +36,6 @@ export default function ClusterDetailPage() {
   const [jobStatus, setJobStatus] = useState<string | null>(null)
   const [jobError, setJobError] = useState(false)
   const [pdfLoading, setPdfLoading] = useState(false)
-  const draftRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!clusterId || !sessionId) return
@@ -77,10 +76,22 @@ export default function ClusterDetailPage() {
       setJobStatus(null)
 
       setTimeout(() => {
-        if (draftRef.current) {
-          exportElementToPdf(draftRef.current, `재설명_초안_${cluster.title}.pdf`).catch(() => {})
-        }
-      }, 500)
+        const d = drafts.length > 0 ? drafts[0] : mockDraft
+        exportMockPdf(`재설명_초안_${cluster.title}.pdf`, [
+          `[재설명 초안] ${cluster.title}`,
+          '',
+          d.content.headline,
+          '',
+          '--- 핵심 설명 ---',
+          d.content.explanation,
+          '',
+          '--- 비유로 이해하기 ---',
+          d.content.example,
+          '',
+          '--- 확인 질문 ---',
+          d.content.checkQuestion,
+        ])
+      }, 300)
     }, 2000)
   }
 
@@ -223,7 +234,7 @@ export default function ClusterDetailPage() {
         </p>
 
         {drafts.map((d, idx) => (
-          <div key={d.id} className={styles.draftCard} ref={idx === 0 ? draftRef : undefined}>
+          <div key={d.id} className={styles.draftCard}>
             <div className={styles.draftLabel}>
               <CheckCircle2 size={14} />
               AI 초안 · 생성 완료
@@ -248,16 +259,23 @@ export default function ClusterDetailPage() {
             <button
               className={styles.pdfBtn}
               disabled={pdfLoading}
-              onClick={async () => {
-                if (!draftRef.current) return
-                setPdfLoading(true)
-                try {
-                  await exportElementToPdf(draftRef.current, `재설명_초안_${cluster?.title ?? clusterId}.pdf`)
-                } catch {
-                  alert('PDF 생성에 실패했습니다.')
-                } finally {
-                  setPdfLoading(false)
-                }
+              onClick={() => {
+                const d = drafts[0]
+                if (!d) return
+                exportMockPdf(`재설명_초안_${cluster?.title ?? clusterId}.pdf`, [
+                  `[재설명 초안] ${cluster?.title ?? ''}`,
+                  '',
+                  d.content.headline,
+                  '',
+                  '--- 핵심 설명 ---',
+                  d.content.explanation,
+                  '',
+                  '--- 비유로 이해하기 ---',
+                  d.content.example,
+                  '',
+                  '--- 확인 질문 ---',
+                  d.content.checkQuestion,
+                ])
               }}
             >
               <Download size={14} />
