@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Play, ChevronRight, Loader2, Users, BookOpen, Trash2, BarChart2, FileText, Sparkles } from 'lucide-react'
+import { Plus, Play, ChevronRight, Loader2, Users, BookOpen, Trash2, BarChart2, FileText, Sparkles, MessageSquare, AlertTriangle } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/authStore'
-import type { Session, Unit } from '@/types/api'
+import type { Session, Unit, ConceptScore } from '@/types/api'
 import styles from './DashboardPage.module.css'
 
 const AnalyticsDashboardEmbed = lazy(() => import('./AnalyticsDashboardPage'))
@@ -29,6 +29,7 @@ export default function DashboardPage() {
   const [showCreateUnit, setShowCreateUnit] = useState(false)
   const [newUnitTitle, setNewUnitTitle] = useState('')
   const [newUnitDesc, setNewUnitDesc] = useState('')
+  const [conceptScores, setConceptScores] = useState<ConceptScore[]>([])
   const [supplementLoading, setSupplementLoading] = useState<string | null>(null)
 
   const loadSessions = useCallback(async () => {
@@ -46,8 +47,12 @@ export default function DashboardPage() {
   const loadUnits = useCallback(async () => {
     setUnitsLoading(true)
     try {
-      const data = await api.get<Unit[]>('/units')
+      const [data, cs] = await Promise.all([
+        api.get<Unit[]>('/units'),
+        api.get<ConceptScore[]>('/professors/me/concept-scores').catch(() => []),
+      ])
       setUnits(Array.isArray(data) ? data : [])
+      setConceptScores(Array.isArray(cs) ? cs : [])
     } catch {
       setUnits([])
     } finally {
@@ -285,6 +290,11 @@ export default function DashboardPage() {
                             </div>
                             {statusBadge(s.status)}
                           </div>
+                          {(s.participantCount ?? 0) > 0 && (
+                            <div className={styles.sessionStats}>
+                              <Users size={12} /> {s.participantCount}명 참여
+                            </div>
+                          )}
                           <div className={styles.sessionActions}>
                             <button
                               className={`${styles.actionBtn} ${styles.enterBtn}`}
@@ -315,6 +325,11 @@ export default function DashboardPage() {
                             </div>
                             {statusBadge(s.status)}
                           </div>
+                          {(s.participantCount ?? 0) > 0 && (
+                            <div className={styles.sessionStats}>
+                              <Users size={12} /> {s.participantCount}명 참여
+                            </div>
+                          )}
                           <div className={styles.sessionActions}>
                             <button
                               className={`${styles.actionBtn} ${styles.enterBtn}`}
@@ -388,31 +403,54 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className={styles.unitList}>
-                {units.map((u) => (
-                  <div key={u.id} className={styles.unitCard}>
-                    <div className={styles.unitInfo}>
-                      <div className={styles.unitTitle}>{u.title}</div>
-                      {u.description && (
-                        <div className={styles.unitDesc}>{u.description}</div>
-                      )}
+                {units.map((u) => {
+                  const cs = conceptScores.find((c) => c.unitId === u.id)
+                  return (
+                    <div key={u.id} className={styles.unitCard}>
+                      <div className={styles.unitInfo}>
+                        <div className={styles.unitTitle}>{u.title}</div>
+                        {u.description && (
+                          <div className={styles.unitDesc}>{u.description}</div>
+                        )}
+                        {cs && (
+                          <div className={styles.unitStats}>
+                            <span className={styles.unitStat}>
+                              <MessageSquare size={12} />
+                              질문 {cs.questionCount}개
+                            </span>
+                            <span className={styles.unitStat}>
+                              <Users size={12} />
+                              학생 {cs.uniqueStudentCount}명
+                            </span>
+                            <span className={styles.unitStat}>
+                              <AlertTriangle size={12} />
+                              미해결 {(cs.unresolvedRatio * 100).toFixed(0)}%
+                            </span>
+                            <span className={styles.unitStat}>
+                              <BarChart2 size={12} />
+                              혼란도 {cs.score}점
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        className={styles.unitSupplementBtn}
+                        onClick={() => handleGenerateSupplement(u.id)}
+                        disabled={supplementLoading === u.id}
+                        title="AI 보충자료 생성"
+                      >
+                        {supplementLoading === u.id ? <Loader2 size={16} className={styles.spinner} /> : <Sparkles size={16} />}
+                      </button>
+                      <button
+                        className={styles.unitDeleteBtn}
+                        onClick={() => handleDeleteUnit(u.id)}
+                        title="단원 삭제"
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
-                    <button
-                      className={styles.unitSupplementBtn}
-                      onClick={() => handleGenerateSupplement(u.id)}
-                      disabled={supplementLoading === u.id}
-                      title="AI 보충자료 생성"
-                    >
-                      {supplementLoading === u.id ? <Loader2 size={16} className={styles.spinner} /> : <Sparkles size={16} />}
-                    </button>
-                    <button
-                      className={styles.unitDeleteBtn}
-                      onClick={() => handleDeleteUnit(u.id)}
-                      title="단원 삭제"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             )}
           </>
