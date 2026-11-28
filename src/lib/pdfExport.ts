@@ -9,9 +9,14 @@ export async function exportElementToPdf(
     scale: 2,
     useCORS: true,
     backgroundColor: '#ffffff',
+    logging: false,
+    windowWidth: element.scrollWidth,
+    windowHeight: element.scrollHeight,
   })
+
   const imgData = canvas.toDataURL('image/png')
   const imgWidth = 210
+  const pageHeight = 297
   const imgHeight = (canvas.height * imgWidth) / canvas.width
   const pdf = new jsPDF('p', 'mm', 'a4')
 
@@ -19,16 +24,15 @@ export async function exportElementToPdf(
   let position = 0
 
   pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-  heightLeft -= 297
+  heightLeft -= pageHeight
 
   while (heightLeft > 0) {
-    position -= 297
+    position -= pageHeight
     pdf.addPage()
     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-    heightLeft -= 297
+    heightLeft -= pageHeight
   }
 
-  const blob = pdf.output('blob')
-  const url = URL.createObjectURL(blob)
-  window.open(url, '_blank')
+  const safeName = filename || 'document.pdf'
+  pdf.save(safeName)
 }
