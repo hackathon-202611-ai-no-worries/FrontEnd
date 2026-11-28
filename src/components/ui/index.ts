@@ -1,3 +1,4 @@
+export { AnimalAvatar } from './AnimalAvatar'
 export { BackButton } from './BackButton'
 export { Button } from './Button'
 export { Input } from './Input'

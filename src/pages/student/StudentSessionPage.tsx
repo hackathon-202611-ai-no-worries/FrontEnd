@@ -6,7 +6,7 @@ import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import { useSessionWs } from '@/hooks/useSessionWs'
 import { useToast } from '@/hooks/useToast'
 import { useStudentStore } from '@/stores/studentStore'
-import { Spinner } from '@/components/ui'
+import { AnimalAvatar, Spinner } from '@/components/ui'
 import type { Question, TopCluster, WsMessage, Supplement } from '@/types/api'
 import styles from './StudentSessionPage.module.css'
 
@@ -213,7 +213,7 @@ export default function StudentSessionPage() {
             {sessionTitle ?? '수업'}
           </span>
           <span className={styles.anonBadge}>
-            <Shield size={10} />
+            <AnimalAvatar nickname={nickname ?? '익명'} size="sm" />
             {nickname ?? '익명'} · 익명 참여 중
           </span>
         </div>
@@ -260,8 +260,8 @@ export default function StudentSessionPage() {
                 <div key={q.id} className={styles.questionCard}>
                   {myQuestionIds.has(q.id) && (
                     <div className={styles.questionMeta}>
+                      <AnimalAvatar nickname={nickname ?? '익명'} size="sm" />
                       <span className={styles.mineBadge}>
-                        <User size={10} />
                         내 질문
                       </span>
                       {q.aiStatus === 'PENDING' && (
@@ -366,7 +366,10 @@ export default function StudentSessionPage() {
             </div>
             <div className={styles.infoRow}>
               <span className={styles.infoLabel}>닉네임</span>
-              <span className={styles.infoValue}>{nickname ?? '익명'}</span>
+              <span className={styles.infoValue}>
+                <AnimalAvatar nickname={nickname ?? '익명'} size="sm" />
+                {nickname ?? '익명'}
+              </span>
             </div>
             <div className={styles.infoRow}>
               <span className={styles.infoLabel}>상태</span>

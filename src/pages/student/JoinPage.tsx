@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Shield, UserCircle } from 'lucide-react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useStudentStore } from '@/stores/studentStore'
-import { BackButton, Spinner } from '@/components/ui'
+import { AnimalAvatar, BackButton, Spinner } from '@/components/ui'
 import type { JoinResponse } from '@/types/api'
 import styles from './JoinPage.module.css'
 
@@ -61,9 +61,7 @@ export default function JoinPage() {
   if (success) {
     return (
       <div className={styles.successOverlay} role="status" aria-live="polite">
-        <div className={styles.successIcon}>
-          <UserCircle size={36} color="var(--color-success)" aria-hidden="true" />
-        </div>
+        <AnimalAvatar nickname={success.nickname} size="lg" />
         {success.sessionTitle && (
           <span className={styles.successSubtext}>{success.sessionTitle}</span>
         )}
