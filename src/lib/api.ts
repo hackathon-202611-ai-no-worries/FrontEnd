@@ -60,7 +60,7 @@ class ApiClient {
     return this.request<T>(path, { method: 'DELETE' })
   }
 
-  async downloadPdf(path: string, filename: string): Promise<void> {
+  async downloadPdf(path: string, _filename: string): Promise<void> {
     const token = this.getToken()
     const headers: Record<string, string> = {}
     if (token) headers['Authorization'] = `Bearer ${token}`
@@ -71,13 +71,7 @@ class ApiClient {
     }
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
+    window.open(url, '_blank')
   }
 
   postAsStudent<T>(path: string, body?: unknown) {

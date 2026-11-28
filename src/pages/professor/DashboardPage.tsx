@@ -416,18 +416,24 @@ export default function DashboardPage() {
                           <div className={styles.unitDesc}>{u.description}</div>
                         )}
                         <div className={styles.unitStats}>
-                          <span className={styles.unitStat}>
-                            <MessageSquare size={12} />
-                            질문 {cs?.questionCount ?? 0}개
-                          </span>
-                          <span className={styles.unitStat}>
-                            <Users size={12} />
-                            학생 {cs?.uniqueStudentCount ?? 0}명
-                          </span>
-                          <span className={styles.unitStat}>
-                            <AlertTriangle size={12} />
-                            미해결 {((cs?.unresolvedRatio ?? 0) * 100).toFixed(0)}%
-                          </span>
+                          {cs?.questionCount != null && (
+                            <span className={styles.unitStat}>
+                              <MessageSquare size={12} />
+                              질문 {cs.questionCount}개
+                            </span>
+                          )}
+                          {cs?.uniqueStudentCount != null && (
+                            <span className={styles.unitStat}>
+                              <Users size={12} />
+                              학생 {cs.uniqueStudentCount}명
+                            </span>
+                          )}
+                          {cs?.unresolvedRatio != null && (
+                            <span className={styles.unitStat}>
+                              <AlertTriangle size={12} />
+                              미해결 {(cs.unresolvedRatio * 100).toFixed(0)}%
+                            </span>
+                          )}
                           <span className={styles.unitStat}>
                             <BarChart2 size={12} />
                             혼란도 {cs?.score ?? 0}점
