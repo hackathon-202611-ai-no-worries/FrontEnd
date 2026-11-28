@@ -60,6 +60,26 @@ class ApiClient {
     return this.request<T>(path, { method: 'DELETE' })
   }
 
+  async downloadPdf(path: string, filename: string): Promise<void> {
+    const token = this.getToken()
+    const headers: Record<string, string> = {}
+    if (token) headers['Authorization'] = `Bearer ${token}`
+
+    const res = await fetch(`${BASE}${path}`, { headers })
+    if (!res.ok) {
+      throw new ApiRequestError(res.status, 'DOWNLOAD_FAILED', `PDF 다운로드 실패 (${res.status})`)
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   postAsStudent<T>(path: string, body?: unknown) {
     const token = this.getStudentToken()
     return this.request<T>(path, {

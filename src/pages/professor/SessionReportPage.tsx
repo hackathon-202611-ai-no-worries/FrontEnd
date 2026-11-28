@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ChevronLeft, BarChart3,
+  ChevronLeft, BarChart3, Download,
   Brain, Loader2, FileText, ChevronRight, AlertTriangle,
 } from 'lucide-react'
 import {
@@ -27,6 +27,7 @@ export default function SessionReportPage() {
   const [report, setReport] = useState<SessionReport | null>(null)
   const [loading, setLoading] = useState(true)
   const [reportError, setReportError] = useState(false)
+  const [pdfLoading, setPdfLoading] = useState(false)
 
   const load = useCallback(async () => {
     if (!sessionId) return
@@ -243,7 +244,24 @@ export default function SessionReportPage() {
         </h2>
         {report ? (
           <div className={styles.reportCard}>
-            {report.title ?? '리포트가 생성되었습니다.'}
+            <span>{report.title ?? '리포트가 생성되었습니다.'}</span>
+            <button
+              className={styles.pdfBtn}
+              disabled={pdfLoading}
+              onClick={async () => {
+                setPdfLoading(true)
+                try {
+                  await api.downloadPdf(`/sessions/${sessionId}/report/pdf`, `리포트_${session?.title ?? sessionId}.pdf`)
+                } catch {
+                  alert('PDF 다운로드에 실패했습니다.')
+                } finally {
+                  setPdfLoading(false)
+                }
+              }}
+            >
+              <Download size={14} />
+              {pdfLoading ? '다운로드 중...' : '리포트 PDF 다운로드'}
+            </button>
           </div>
         ) : (
           <div className={styles.reportEmpty}>

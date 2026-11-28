@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ChevronLeft, MessageCircle, Brain, Heart,
+  ChevronLeft, MessageCircle, Brain, Heart, Download,
   Loader2, AlertTriangle, Sparkles, ArrowLeft, Square, CheckCircle2,
 } from 'lucide-react'
 import { api } from '@/lib/api'
@@ -31,6 +31,8 @@ export default function ClusterDetailPage() {
   const [generating, setGenerating] = useState(false)
   const [jobStatus, setJobStatus] = useState<string | null>(null)
   const [jobError, setJobError] = useState(false)
+  const [lastJobId, setLastJobId] = useState<string | null>(null)
+  const [pdfLoading, setPdfLoading] = useState(false)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
@@ -78,6 +80,7 @@ export default function ClusterDetailPage() {
             stopPolling()
             setJobStatus(null)
             setGenerating(false)
+            setLastJobId(j.jobId)
             api.get<{ items: ExplanationDraft[] }>(`/clusters/${clusterId}/explanations`)
               .then((r) => setDrafts(r.items ?? []))
               .catch(() => {})
@@ -193,6 +196,25 @@ export default function ClusterDetailPage() {
               <AlertTriangle size={14} />
               AI 생성 초안입니다. 수업 맥락과 정확성을 확인한 뒤 활용하세요.
             </div>
+            {lastJobId && (
+              <button
+                className={styles.pdfBtn}
+                disabled={pdfLoading}
+                onClick={async () => {
+                  setPdfLoading(true)
+                  try {
+                    await api.downloadPdf(`/jobs/${lastJobId}/pdf`, `재설명_초안_${cluster?.title ?? clusterId}.pdf`)
+                  } catch {
+                    alert('PDF 다운로드에 실패했습니다.')
+                  } finally {
+                    setPdfLoading(false)
+                  }
+                }}
+              >
+                <Download size={14} />
+                {pdfLoading ? '다운로드 중...' : '재설명 초안 PDF 다운로드'}
+              </button>
+            )}
           </div>
         ))}
 
