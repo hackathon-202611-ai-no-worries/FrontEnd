@@ -408,6 +408,8 @@ export default function DashboardPage() {
               <div className={styles.unitList}>
                 {units.map((u) => {
                   const cs = conceptScores.find((c) => c.unitId === u.id)
+                  const linkedSessions = sessions.filter((s) => s.unitIds?.includes(u.id))
+                  const totalParticipants = linkedSessions.reduce((sum, s) => sum + (s.participantCount ?? 0), 0)
                   return (
                     <div key={u.id} className={styles.unitCard}>
                       <div className={styles.unitInfo}>
@@ -416,16 +418,18 @@ export default function DashboardPage() {
                           <div className={styles.unitDesc}>{u.description}</div>
                         )}
                         <div className={styles.unitStats}>
+                          <span className={styles.unitStat}>
+                            <FileText size={12} />
+                            수업 {linkedSessions.length}회
+                          </span>
+                          <span className={styles.unitStat}>
+                            <Users size={12} />
+                            참여 {totalParticipants}명
+                          </span>
                           {cs?.questionCount != null && (
                             <span className={styles.unitStat}>
                               <MessageSquare size={12} />
                               질문 {cs.questionCount}개
-                            </span>
-                          )}
-                          {cs?.uniqueStudentCount != null && (
-                            <span className={styles.unitStat}>
-                              <Users size={12} />
-                              학생 {cs.uniqueStudentCount}명
                             </span>
                           )}
                           {cs?.unresolvedRatio != null && (

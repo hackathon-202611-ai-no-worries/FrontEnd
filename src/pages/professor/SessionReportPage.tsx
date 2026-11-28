@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ChevronLeft, BarChart3, Download,
+  ChevronLeft, BarChart3, Download, Sparkles,
   Brain, Loader2, FileText, ChevronRight, AlertTriangle,
 } from 'lucide-react'
 import {
@@ -11,7 +11,7 @@ import { api } from '@/lib/api'
 import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import type {
   Session, SessionStats, TimelinePoint, TopCluster,
-  PriorConcept, SessionReport,
+  PriorConcept, SessionReport, Job,
 } from '@/types/api'
 import styles from './SessionReportPage.module.css'
 
@@ -28,6 +28,9 @@ export default function SessionReportPage() {
   const [loading, setLoading] = useState(true)
   const [reportError, setReportError] = useState(false)
   const [pdfLoading, setPdfLoading] = useState(false)
+  const [reportGenerating, setReportGenerating] = useState(false)
+  const [reportGenStatus, setReportGenStatus] = useState<string | null>(null)
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const load = useCallback(async () => {
     if (!sessionId) return
@@ -60,6 +63,45 @@ export default function SessionReportPage() {
   }, [sessionId])
 
   useEffect(() => { load() }, [load])
+  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current) }, [])
+
+  const handleGenerateReport = async () => {
+    if (!sessionId) return
+    setReportGenerating(true)
+    setReportGenStatus('리포트 생성 요청 중...')
+    try {
+      const job = await api.post<Job>(`/sessions/${sessionId}/report`)
+      setReportGenStatus('AI가 리포트를 생성하고 있습니다...')
+
+      pollRef.current = setInterval(async () => {
+        try {
+          const j = await api.get<Job>(`/jobs/${job.jobId}`)
+          if (j.status === 'DONE') {
+            if (pollRef.current) clearInterval(pollRef.current)
+            setReportGenStatus(null)
+            setReportGenerating(false)
+            setReportError(false)
+            const r = await api.get<SessionReport>(`/sessions/${sessionId}/report`).catch(() => null)
+            if (r) setReport(r)
+            api.downloadPdf(`/sessions/${sessionId}/report/pdf`, '').catch(() => {})
+          } else if (j.status === 'FAILED') {
+            if (pollRef.current) clearInterval(pollRef.current)
+            setReportGenStatus(null)
+            setReportGenerating(false)
+            alert('리포트 생성에 실패했습니다.')
+          }
+        } catch {
+          if (pollRef.current) clearInterval(pollRef.current)
+          setReportGenStatus(null)
+          setReportGenerating(false)
+        }
+      }, 2000)
+    } catch {
+      setReportGenStatus(null)
+      setReportGenerating(false)
+      alert('리포트 생성 요청에 실패했습니다.')
+    }
+  }
 
   const filteredClusters = clusters.filter((c) => !containsProfanity(c.title) && !isGreetingOrNoise(c.title))
 
@@ -265,7 +307,26 @@ export default function SessionReportPage() {
           </div>
         ) : (
           <div className={styles.reportEmpty}>
-            {reportError ? '리포트가 아직 생성되지 않았습니다.' : '리포트를 불러오는 중...'}
+            {reportGenerating && reportGenStatus ? (
+              <div className={styles.reportGenerating}>
+                <Loader2 size={18} className={styles.spinner} />
+                {reportGenStatus}
+              </div>
+            ) : reportError ? (
+              <>
+                <p>리포트가 아직 생성되지 않았습니다.</p>
+                <button
+                  className={styles.generateReportBtn}
+                  onClick={handleGenerateReport}
+                  disabled={reportGenerating}
+                >
+                  <Sparkles size={14} />
+                  리포트 생성
+                </button>
+              </>
+            ) : (
+              '리포트를 불러오는 중...'
+            )}
           </div>
         )}
       </div>

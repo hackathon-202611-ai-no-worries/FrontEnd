@@ -87,6 +87,7 @@ export default function ClusterDetailPage() {
             api.get<{ items: ExplanationDraft[] }>(`/clusters/${clusterId}/explanations`)
               .then((r) => setDrafts(r.items ?? []))
               .catch(() => {})
+            api.downloadPdf(`/jobs/${j.jobId}/pdf`, '').catch(() => {})
           } else if (j.status === 'FAILED') {
             stopPolling()
             setJobStatus(null)
