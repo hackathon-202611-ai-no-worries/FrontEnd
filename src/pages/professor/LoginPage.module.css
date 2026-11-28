@@ -3,7 +3,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--color-primary-50) 0%, var(--color-bg) 50%, #F5F3FF 100%);
   padding: var(--space-4);
 }
 
@@ -22,20 +21,13 @@
 }
 
 .logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
+  color: var(--color-primary);
   margin-bottom: var(--space-4);
 }
 
 .title {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
   margin-bottom: var(--space-1);
 }
@@ -54,7 +46,7 @@
 .field label {
   display: block;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text);
   margin-bottom: var(--space-2);
 }
@@ -68,11 +60,10 @@
   font-size: 15px;
   color: var(--color-text);
   background: var(--color-surface);
-  outline: none;
   transition: border-color 0.15s;
 }
 
-.field input:focus {
+.field input:focus-visible {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-primary-50);
 }
@@ -95,8 +86,8 @@
   border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--color-text-inverse);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
   transition: background 0.15s;
   display: flex;
@@ -138,7 +129,7 @@
 
 .stepNum {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-primary);
 }
 

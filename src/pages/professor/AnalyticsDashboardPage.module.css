@@ -15,7 +15,7 @@
 
 .title {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -64,7 +64,7 @@
 
 .kpiValue {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
@@ -74,7 +74,7 @@
 }
 
 .kpiWarning {
-  color: #E11D48;
+  color: var(--color-danger);
 }
 
 .kpiSub {
@@ -179,7 +179,7 @@
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-muted);
   flex-shrink: 0;
 }
@@ -217,7 +217,7 @@
 
 .insightValue {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
   width: 36px;
@@ -270,10 +270,8 @@
 .table th {
   text-align: left;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   cursor: pointer;
@@ -310,8 +308,8 @@
 }
 
 .scoreLow {
-  background: #FEF2F2;
-  color: #E11D48;
+  background: var(--color-danger-light);
+  color: var(--color-danger);
 }
 
 .scoreMid {

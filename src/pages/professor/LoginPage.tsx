@@ -45,7 +45,7 @@ export default function LoginPage() {
         <BackButton label="홈으로" fallbackPath="/" />
         <div className={styles.brand}>
           <div className={styles.logo}>
-            <Map size={28} />
+            <Map size={28} strokeWidth={1.5} />
           </div>
           <h1 className={styles.title}>무물보</h1>
           <p className={styles.subtitle}>교수용 로그인</p>

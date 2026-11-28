@@ -29,7 +29,7 @@
 
 .sessionTitle {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -40,7 +40,7 @@
   padding: 3px 12px;
   border-radius: var(--radius-full);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--color-danger-light);
   color: var(--color-danger);
 }
@@ -137,7 +137,7 @@
 }
 
 .statItem strong {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
   margin-right: 2px;
 }
@@ -171,7 +171,7 @@
 
 .qrModalTitle {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
   margin: 0 0 var(--space-5);
 }
@@ -179,7 +179,7 @@
 .qrModalCode {
   margin-top: var(--space-4);
   font-size: clamp(18px, 5vw, 24px);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 6px;
   color: var(--color-primary);
 }
@@ -249,7 +249,7 @@
 
 .endedSummaryTitle {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -270,7 +270,7 @@
 
 .endedStatValue {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
 }
 
@@ -331,7 +331,7 @@
 .panelHeader {
   padding: var(--space-5) var(--space-6);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
   display: flex;
   align-items: center;
@@ -375,7 +375,7 @@
   height: 28px;
   border-radius: var(--radius-full);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
@@ -455,7 +455,7 @@
 .joinCode {
   margin-top: var(--space-3);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 4px;
   color: var(--color-primary);
 }

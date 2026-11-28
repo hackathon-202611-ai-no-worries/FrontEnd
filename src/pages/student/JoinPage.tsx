@@ -79,7 +79,7 @@ export default function JoinPage() {
     <div className={styles.container}>
       <BackButton label="홈으로" fallbackPath="/" />
       <div className={styles.brandIcon}>
-        <Shield size={28} color="var(--color-primary)" />
+        <Shield size={28} />
       </div>
       <h1 className={styles.title}>무물보</h1>
       <p className={styles.tagline}>작은 궁금증도 괜찮아요.</p>

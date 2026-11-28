@@ -1,35 +1,35 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
 
 :root {
-  --color-primary: #4F46E5;
-  --color-primary-hover: #4338CA;
-  --color-primary-light: #EEF2FF;
-  --color-primary-50: #EEF2FF;
-  --color-primary-100: #E0E7FF;
-  --color-primary-500: #6366F1;
-  --color-primary-600: #4F46E5;
-  --color-primary-700: #4338CA;
+  --color-primary: #D97706;
+  --color-primary-hover: #B45309;
+  --color-primary-light: #FEF3C7;
+  --color-primary-50: #FFFBEB;
+  --color-primary-100: #FEF3C7;
+  --color-primary-500: #F59E0B;
+  --color-primary-600: #D97706;
+  --color-primary-700: #B45309;
 
-  --color-danger: #EF4444;
-  --color-danger-hover: #DC2626;
+  --color-danger: #DC2626;
+  --color-danger-hover: #B91C1C;
   --color-danger-light: #FEF2F2;
 
-  --color-success: #10B981;
+  --color-success: #16A34A;
   --color-success-light: #ECFDF5;
 
-  --color-warning: #F59E0B;
-  --color-warning-light: #FFFBEB;
+  --color-warning: #EA580C;
+  --color-warning-light: #FFF7ED;
 
-  --color-bg: #F9FAFB;
-  --color-surface: #FFFFFF;
-  --color-surface-hover: #F3F4F6;
-  --color-border: #E5E7EB;
-  --color-border-focus: #A5B4FC;
+  --color-bg: #F7F4EE;
+  --color-surface: #FDFBF7;
+  --color-surface-hover: #EFE9DF;
+  --color-border: rgba(31, 27, 22, 0.08);
+  --color-border-focus: #D97706;
 
-  --color-text: #111827;
-  --color-text-secondary: #6B7280;
-  --color-text-muted: #9CA3AF;
-  --color-text-inverse: #FFFFFF;
+  --color-text: #1F1B16;
+  --color-text-secondary: #5E554A;
+  --color-text-muted: #7B7266;
+  --color-text-inverse: #FDFBF7;
 
   --radius-sm: 6px;
   --radius-md: 10px;

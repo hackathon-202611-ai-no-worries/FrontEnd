@@ -22,7 +22,7 @@
 
 .sessionTitle {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
   line-height: 1.3;
 }
@@ -48,13 +48,11 @@
 .topHeader {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .topList {
@@ -76,9 +74,9 @@
   height: 22px;
   border-radius: 50%;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -196,17 +194,17 @@
 }
 
 .endedBanner {
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   background: var(--color-warning-light);
-  border-bottom: 1px solid #FBBF24;
+  border-bottom: 1px solid var(--color-warning);
   text-align: center;
   font-size: 14px;
-  font-weight: 600;
-  color: #92400E;
+  font-weight: 500;
+  color: var(--color-warning);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .centered {
@@ -234,10 +232,10 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: 13px;
   font-weight: 500;
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
   z-index: 30;
   animation: fadeInOut 2.5s ease-in-out;
@@ -297,16 +295,16 @@
   right: 16px;
   max-width: 480px;
   height: 48px;
-  padding: 0 20px;
+  padding: 0 var(--space-5);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   border: none;
   border-radius: var(--radius-full);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   box-shadow: var(--shadow-lg);
   z-index: 22;
@@ -365,7 +363,7 @@
 
 .composeTitle {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
 }
 
@@ -418,14 +416,14 @@
   border: none;
   border-radius: var(--radius-lg);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   transition: background 0.15s;
 }
 
@@ -451,10 +449,10 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--color-success);
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: 13px;
   font-weight: 500;
-  padding: 10px 18px;
+  padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-full);
   z-index: 55;
   animation: fadeInOut 2.8s ease-in-out;
@@ -504,11 +502,11 @@
 
 .topFullHeader {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .topFullCard {
@@ -532,9 +530,9 @@
   height: 28px;
   border-radius: 50%;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -618,11 +616,11 @@
 
 .infoCardTitle {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .infoRow {
@@ -688,7 +686,7 @@
 
 .supplementTitle {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 

@@ -77,7 +77,7 @@ export default function SessionEndedPage() {
 
       {topClusters.filter((c) => !containsProfanity(c.title)).length > 0 && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: 'var(--color-primary)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 13, fontWeight: 500, color: 'var(--color-primary)' }}>
             <TrendingUp size={14} />
             가장 헷갈렸던 주제
           </div>

@@ -102,7 +102,7 @@ export default function AnalyticsDashboardPage() {
   }
 
   const scoreColor = (score: number) => {
-    if (score < 40) return '#E11D48'
+    if (score < 40) return 'var(--color-danger)'
     if (score < 70) return 'var(--color-warning)'
     return 'var(--color-text-muted)'
   }

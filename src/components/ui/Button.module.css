@@ -4,10 +4,10 @@
   justify-content: center;
   gap: 8px;
   border: none;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: background 0.15s, box-shadow 0.15s, opacity 0.15s;
+  transition: background 0.15s, opacity 0.15s;
   cursor: pointer;
 }
 

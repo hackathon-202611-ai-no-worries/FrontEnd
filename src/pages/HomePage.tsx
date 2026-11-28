@@ -30,22 +30,22 @@ export default function HomePage() {
 
       <div className={styles.features}>
         <div className={styles.feature}>
-          <div className={styles.featureIcon} style={{ background: 'var(--color-primary-light)' }}>
-            <Users size={24} color="var(--color-primary)" />
+          <div className={styles.featureIcon}>
+            <Users size={24} />
           </div>
           <h3>익명 질문</h3>
           <p>이름, 학번 없이 QR로 입장하여 편하게 질문합니다</p>
         </div>
         <div className={styles.feature}>
-          <div className={styles.featureIcon} style={{ background: 'var(--color-success-light)' }}>
-            <Brain size={24} color="var(--color-success)" />
+          <div className={styles.featureIcon}>
+            <Brain size={24} />
           </div>
           <h3>AI 질문 묶기</h3>
           <p>비슷한 질문을 AI가 자동으로 묶어 Top 3를 보여줍니다</p>
         </div>
         <div className={styles.feature}>
-          <div className={styles.featureIcon} style={{ background: 'var(--color-warning-light)' }}>
-            <GraduationCap size={24} color="var(--color-warning)" />
+          <div className={styles.featureIcon}>
+            <GraduationCap size={24} />
           </div>
           <h3>재설명 초안</h3>
           <p>AI가 헷갈리는 주제에 대한 재설명 초안을 생성합니다</p>

@@ -16,20 +16,20 @@
 
 .success {
   background: var(--color-success-light);
-  color: #065F46;
+  color: var(--color-success);
 }
 
 .warning {
   background: var(--color-warning-light);
-  color: #92400E;
+  color: var(--color-warning);
 }
 
 .danger {
   background: var(--color-danger-light);
-  color: #991B1B;
+  color: var(--color-danger);
 }
 
 .neutral {
-  background: #F3F4F6;
+  background: var(--color-bg);
   color: var(--color-text-secondary);
 }
