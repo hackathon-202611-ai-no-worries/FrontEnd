@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ChevronLeft, Users, MessageCircle, BarChart3,
+  ChevronLeft, BarChart3,
   Brain, Loader2, FileText, ChevronRight, AlertTriangle,
 } from 'lucide-react'
 import {
@@ -162,8 +162,8 @@ export default function SessionReportPage() {
                     borderRadius: 'var(--radius-md)',
                     fontSize: 13,
                   }}
-                  formatter={(value: number) => [`${value}개`, '질문 수']}
-                  labelFormatter={(label: string) => `${label}`}
+                  formatter={(value) => [`${value}개`, '질문 수']}
+                  labelFormatter={(label) => `${label}`}
                 />
                 <Area
                   type="monotone"
@@ -240,7 +240,7 @@ export default function SessionReportPage() {
         </h2>
         {report ? (
           <div className={styles.reportCard}>
-            {report.summary}
+            {report.title ?? '리포트가 생성되었습니다.'}
           </div>
         ) : (
           <div className={styles.reportEmpty}>

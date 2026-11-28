@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { BarChart2, TrendingDown, Search, Loader2, Table2, AlertTriangle } from 'lucide-react'
+import { BarChart2, TrendingDown, Loader2, Table2, AlertTriangle } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts'
@@ -203,7 +203,7 @@ export default function AnalyticsDashboardPage() {
                     borderRadius: 'var(--radius-md)',
                     fontSize: 13,
                   }}
-                  formatter={(value: number) => [`${value}점`, '이해도']}
+                  formatter={(value) => [`${value}점`, '이해도']}
                 />
                 <Bar dataKey="score" radius={[0, 4, 4, 0]} maxBarSize={20}>
                   {weakest.map((entry, i) => (

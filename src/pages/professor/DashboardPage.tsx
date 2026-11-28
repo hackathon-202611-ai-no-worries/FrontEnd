@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, Play, ChevronRight, Loader2, Users, BookOpen, Trash2, BarChart2, FileText, Sparkles } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/authStore'
-import type { Session, Unit, Job } from '@/types/api'
+import type { Session, Unit } from '@/types/api'
 import styles from './DashboardPage.module.css'
 
 const AnalyticsDashboardEmbed = lazy(() => import('./AnalyticsDashboardPage'))
@@ -29,7 +29,6 @@ export default function DashboardPage() {
   const [showCreateUnit, setShowCreateUnit] = useState(false)
   const [newUnitTitle, setNewUnitTitle] = useState('')
   const [newUnitDesc, setNewUnitDesc] = useState('')
-  const [supplementJobId, setSupplementJobId] = useState<string | null>(null)
   const [supplementLoading, setSupplementLoading] = useState<string | null>(null)
 
   const loadSessions = useCallback(async () => {
@@ -121,8 +120,7 @@ export default function DashboardPage() {
   const handleGenerateSupplement = async (unitId: string) => {
     setSupplementLoading(unitId)
     try {
-      const job = await api.post<{ jobId: string }>(`/units/${unitId}/supplement`)
-      setSupplementJobId(job.jobId)
+      await api.post<{ jobId: string }>(`/units/${unitId}/supplement`)
       alert('보충자료 생성이 요청되었습니다. 완료까지 시간이 걸릴 수 있습니다.')
     } catch {
       alert('보충자료 생성 요청에 실패했습니다.')

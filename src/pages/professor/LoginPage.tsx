@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Map, Loader2, AlertTriangle } from 'lucide-react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useAuthStore } from '@/stores/authStore'
-import type { LoginResponse } from '@/types/api'
+
 import styles from './LoginPage.module.css'
 
 export default function LoginPage() {
