@@ -119,8 +119,9 @@ export default function LiveSessionPage() {
       )
       setAnsweringId(null)
       setAnswerContent('')
-    } catch {
-      // ignore
+    } catch (err) {
+      alert('답변 전송에 실패했습니다.')
+      console.error('Answer error:', err)
     } finally {
       setAnswerSubmitting(false)
     }
@@ -446,7 +447,10 @@ export default function LiveSessionPage() {
                     </div>
                   )}
                   {q.status === 'ANSWERED' && q.answerContent && (
-                    <div className={styles.answeredBadge}>답변 완료</div>
+                    <div className={styles.answeredSection}>
+                      <div className={styles.answeredBadge}>답변 완료</div>
+                      <div className={styles.answeredContent}>{q.answerContent}</div>
+                    </div>
                   )}
                 </div>
               ))

@@ -99,6 +99,13 @@ export default function StudentSessionPage() {
         navigate(`/student/session/${sessionId}/ended`, { replace: true })
         break
       }
+      case 'question.answered': {
+        const { questionId, answerContent: answer } = msg.data as { questionId: string; answerContent: string }
+        setQuestions((prev) =>
+          prev.map((q) => (q.id === questionId ? { ...q, status: 'ANSWERED' as const, answerContent: answer } : q)),
+        )
+        break
+      }
       case 'question.blocked': {
         const { questionId } = msg.data as { questionId: string }
         setQuestions((prev) =>
@@ -264,6 +271,12 @@ export default function StudentSessionPage() {
                     </div>
                   )}
                   <p className={styles.questionContent}>{q.content}</p>
+                  {q.status === 'ANSWERED' && q.answerContent && (
+                    <div className={styles.answerBox}>
+                      <div className={styles.answerLabel}>교수님 답변</div>
+                      <p className={styles.answerText}>{q.answerContent}</p>
+                    </div>
+                  )}
                   <div className={styles.questionFooter}>
                     <span className={styles.questionTime}>{formatTime(q.createdAt)}</span>
                     <button

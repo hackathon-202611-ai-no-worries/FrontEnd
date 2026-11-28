@@ -573,6 +573,10 @@
   border-color: var(--color-primary);
 }
 
+.answeredSection {
+  margin-top: var(--space-2);
+}
+
 .answeredBadge {
   display: inline-flex;
   align-items: center;
@@ -583,6 +587,13 @@
   background: var(--color-success-light);
   color: var(--color-success);
   flex-shrink: 0;
+}
+
+.answeredContent {
+  margin-top: var(--space-2);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
 }
 
 .emptyState {
