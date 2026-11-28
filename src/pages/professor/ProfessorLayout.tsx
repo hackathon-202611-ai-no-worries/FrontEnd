@@ -28,7 +28,7 @@ export default function ProfessorLayout() {
           <div className={styles.logoIcon}>
             <Map size={18} />
           </div>
-          <span className={styles.logoText}>헷갈림 지도</span>
+          <span className={styles.logoText}>무물보</span>
         </Link>
         <div className={styles.rightArea}>
           {professor && (

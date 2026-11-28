@@ -432,7 +432,7 @@ export default function DashboardPage() {
         )}
 
         <div className={styles.pageFooter}>
-          헷갈림 지도 · 수업 질문 관리 플랫폼
+          무물보 · 수업 질문 관리 플랫폼
         </div>
       </div>
     </div>

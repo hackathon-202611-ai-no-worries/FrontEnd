@@ -7,7 +7,7 @@ export default function StudentLayout() {
     <div className={styles.layout}>
       <header className={styles.header}>
         <MessageSquare size={18} color="var(--color-primary)" />
-        <span className={styles.logo}>헷갈림 지도</span>
+        <span className={styles.logo}>무물보</span>
       </header>
       <main className={styles.content}>
         <Outlet />

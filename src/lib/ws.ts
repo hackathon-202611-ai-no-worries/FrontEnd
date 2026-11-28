@@ -22,9 +22,14 @@ export class WsClient {
     if (!this.sessionId || !this.token) return
     this.cleanup()
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const host = window.location.host
-    this.ws = new WebSocket(`${protocol}//${host}/ws/sessions/${this.sessionId}?token=${this.token}`)
+    const wsBase = import.meta.env.VITE_WS_URL
+    if (wsBase) {
+      this.ws = new WebSocket(`${wsBase}/ws/sessions/${this.sessionId}?token=${this.token}`)
+    } else {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+      const host = window.location.host
+      this.ws = new WebSocket(`${protocol}//${host}/ws/sessions/${this.sessionId}?token=${this.token}`)
+    }
 
     this.ws.onopen = () => {
       this.pingInterval = setInterval(() => {

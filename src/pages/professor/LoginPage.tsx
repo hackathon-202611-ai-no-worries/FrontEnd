@@ -45,7 +45,7 @@ export default function LoginPage() {
           <div className={styles.logo}>
             <Map size={28} />
           </div>
-          <h1 className={styles.title}>헷갈림 지도</h1>
+          <h1 className={styles.title}>무물보</h1>
           <p className={styles.subtitle}>교수용 로그인</p>
           <p className={styles.tagline}>질문이 모이면, 이해가 보여요.</p>
         </div>
@@ -110,7 +110,7 @@ export default function LoginPage() {
         </div>
 
         <div className={styles.footer}>
-          수업 질문 관리 플랫폼 · 헷갈림 지도
+          수업 질문 관리 플랫폼 · 무물보
         </div>
       </div>
     </div>

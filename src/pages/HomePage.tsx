@@ -9,7 +9,7 @@ export default function HomePage() {
         <div className={styles.logoMark}>
           <Brain size={40} strokeWidth={1.5} />
         </div>
-        <h1 className={styles.title}>헷갈림 지도</h1>
+        <h1 className={styles.title}>무물보</h1>
         <p className={styles.subtitle}>
           수업 중 익명 질문을 AI가 묶어<br />
           학생들이 가장 헷갈리는 주제를 보여줍니다

@@ -80,7 +80,7 @@ export default function JoinPage() {
       <div className={styles.brandIcon}>
         <Shield size={28} color="var(--color-primary)" />
       </div>
-      <h1 className={styles.title}>헷갈림 지도</h1>
+      <h1 className={styles.title}>무물보</h1>
       <p className={styles.tagline}>작은 궁금증도 괜찮아요.</p>
       <p className={styles.subtitle}>익명으로 수업에 참여하기</p>
       <p className={styles.description}>이름을 밝히지 않고 질문하세요. 같은 궁금증에는 공감을 남겨요.</p>
