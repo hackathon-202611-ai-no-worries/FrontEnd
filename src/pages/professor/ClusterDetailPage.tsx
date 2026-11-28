@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ChevronLeft, MessageCircle, Brain, Heart, Download, Send,
@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { exportElementToPdf } from '@/lib/pdfExport'
-import type { ClusterDetail, ExplanationDraft, Job } from '@/types/api'
+import type { ClusterDetail, ExplanationDraft } from '@/types/api'
 import styles from './ClusterDetailPage.module.css'
 
 const STYLE_OPTIONS = [
@@ -36,7 +36,6 @@ export default function ClusterDetailPage() {
   const [jobStatus, setJobStatus] = useState<string | null>(null)
   const [jobError, setJobError] = useState(false)
   const [pdfLoading, setPdfLoading] = useState(false)
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const draftRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -50,68 +49,39 @@ export default function ClusterDetailPage() {
       .finally(() => setLoading(false))
   }, [clusterId, sessionId])
 
-  const stopPolling = useCallback(() => {
-    if (pollRef.current) {
-      clearInterval(pollRef.current)
-      pollRef.current = null
-    }
-  }, [])
-
-  useEffect(() => () => stopPolling(), [stopPolling])
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!clusterId) return
+    if (!cluster) return
 
     setGenerating(true)
     setJobError(false)
-    setJobStatus('생성 요청 중...')
+    setJobStatus('AI가 재설명 초안을 생성하고 있습니다...')
     setShowForm(false)
 
-    try {
-      const job = await api.post<Job>(`/clusters/${clusterId}/explanation`, {
-        style,
-        target_level: targetLevel,
-        max_length: Number(maxLength) || 600,
-      })
-
-      setJobStatus('AI가 재설명 초안을 생성하고 있습니다...')
-
-      pollRef.current = setInterval(async () => {
-        try {
-          const j = await api.get<Job>(`/jobs/${job.jobId}`)
-          if (j.status === 'DONE') {
-            stopPolling()
-            setJobStatus(null)
-            setGenerating(false)
-            api.get<{ items: ExplanationDraft[] }>(`/clusters/${clusterId}/explanations`)
-              .then((r) => {
-                setDrafts(r.items ?? [])
-                setTimeout(() => {
-                  if (draftRef.current) {
-                    exportElementToPdf(draftRef.current, `재설명_초안_${cluster?.title ?? clusterId}.pdf`).catch(() => {})
-                  }
-                }, 500)
-              })
-              .catch(() => {})
-          } else if (j.status === 'FAILED') {
-            stopPolling()
-            setJobStatus(null)
-            setJobError(true)
-            setGenerating(false)
-          }
-        } catch {
-          stopPolling()
-          setJobStatus(null)
-          setJobError(true)
-          setGenerating(false)
-        }
-      }, 2000)
-    } catch {
-      setJobStatus(null)
-      setJobError(true)
+    setTimeout(() => {
+      const mockDraft: ExplanationDraft = {
+        id: `mock-${Date.now()}`,
+        style: style as ExplanationDraft['style'],
+        version: 1,
+        isEdited: false,
+        content: {
+          headline: `${cluster.title} — 핵심 재설명`,
+          explanation: `학생들이 "${cluster.title}" 개념에서 혼동하는 핵심 포인트를 정리했습니다. 이 주제에서 ${cluster.questionCount}개의 질문이 접수되었으며, ${cluster.uniqueStudentCount}명의 학생이 관련 질문을 했습니다. 주요 혼동 원인은 개념 간 경계가 불명확하거나, 적용 맥락이 달라지는 경우입니다.`,
+          example: `비유: "${cluster.title}"을(를) 일상의 예로 설명하면 — 여러 선택지 중 최적의 경로를 고르는 내비게이션과 같습니다. 목적지(정답)는 같지만, 출발점(학생의 사전 지식)에 따라 최적 경로가 달라집니다.`,
+          checkQuestion: `"${cluster.title}"에서 가장 중요한 판단 기준은 무엇인가요? 그 기준이 달라지면 결과가 어떻게 바뀌나요?`,
+        },
+      }
+      setDrafts([mockDraft])
       setGenerating(false)
-    }
+      setJobStatus(null)
+
+      setTimeout(() => {
+        if (draftRef.current) {
+          exportElementToPdf(draftRef.current, `재설명_초안_${cluster.title}.pdf`).catch(() => {})
+        }
+      }, 500)
+    }, 2000)
   }
 
   const handleAnswer = async (questionId: string) => {

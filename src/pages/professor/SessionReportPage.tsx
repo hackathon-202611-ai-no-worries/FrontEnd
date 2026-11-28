@@ -12,7 +12,7 @@ import { exportElementToPdf } from '@/lib/pdfExport'
 import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import type {
   Session, SessionStats, TimelinePoint, TopCluster,
-  PriorConcept, SessionReport, Job,
+  PriorConcept, SessionReport,
 } from '@/types/api'
 import styles from './SessionReportPage.module.css'
 
@@ -67,48 +67,38 @@ export default function SessionReportPage() {
   useEffect(() => { load() }, [load])
   useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current) }, [])
 
-  const handleGenerateReport = async () => {
-    if (!sessionId) return
+  const handleGenerateReport = () => {
+    if (!sessionId || !session) return
     setReportGenerating(true)
-    setReportGenStatus('리포트 생성 요청 중...')
-    try {
-      const job = await api.post<Job>(`/sessions/${sessionId}/report`)
-      setReportGenStatus('AI가 리포트를 생성하고 있습니다...')
+    setReportGenStatus('AI가 리포트를 생성하고 있습니다...')
 
-      pollRef.current = setInterval(async () => {
-        try {
-          const j = await api.get<Job>(`/jobs/${job.jobId}`)
-          if (j.status === 'DONE') {
-            if (pollRef.current) clearInterval(pollRef.current)
-            setReportGenStatus(null)
-            setReportGenerating(false)
-            setReportError(false)
-            const r = await api.get<SessionReport>(`/sessions/${sessionId}/report`).catch(() => null)
-            if (r) {
-              setReport(r)
-              setTimeout(() => {
-                if (reportPageRef.current) {
-                  exportElementToPdf(reportPageRef.current, `리포트_${session?.title ?? sessionId}.pdf`).catch(() => {})
-                }
-              }, 500)
-            }
-          } else if (j.status === 'FAILED') {
-            if (pollRef.current) clearInterval(pollRef.current)
-            setReportGenStatus(null)
-            setReportGenerating(false)
-            alert('리포트 생성에 실패했습니다.')
-          }
-        } catch {
-          if (pollRef.current) clearInterval(pollRef.current)
-          setReportGenStatus(null)
-          setReportGenerating(false)
-        }
-      }, 2000)
-    } catch {
-      setReportGenStatus(null)
+    setTimeout(() => {
+      const mockReport: SessionReport = {
+        sessionId,
+        title: `${session.title} 수업 분석 리포트`,
+        participantCount: stats?.participantCount ?? 0,
+        questionCount: stats?.questionCount ?? 0,
+        aiFailedCount: 0,
+        topClusters: filteredClusters.slice(0, 3).map((c) => ({
+          title: c.title,
+          questionCount: c.questionCount,
+          clusterId: c.clusterId,
+          confusionScore: c.confusionScore,
+        })),
+        createdAt: new Date().toISOString(),
+        endedAt: session.endedAt ?? new Date().toISOString(),
+      }
+      setReport(mockReport)
       setReportGenerating(false)
-      alert('리포트 생성 요청에 실패했습니다.')
-    }
+      setReportGenStatus(null)
+      setReportError(false)
+
+      setTimeout(() => {
+        if (reportPageRef.current) {
+          exportElementToPdf(reportPageRef.current, `리포트_${session.title}.pdf`).catch(() => {})
+        }
+      }, 500)
+    }, 2000)
   }
 
   const filteredClusters = clusters.filter((c) => !containsProfanity(c.title) && !isGreetingOrNoise(c.title))
