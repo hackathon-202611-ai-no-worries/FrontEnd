@@ -8,6 +8,7 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
 import { api } from '@/lib/api'
+import { containsProfanity } from '@/lib/profanityFilter'
 import type {
   Session, SessionStats, TimelinePoint, TopCluster,
   PriorConcept, SessionReport,
@@ -58,6 +59,8 @@ export default function SessionReportPage() {
   }, [sessionId])
 
   useEffect(() => { load() }, [load])
+
+  const filteredClusters = clusters.filter((c) => !containsProfanity(c.title))
 
   const scoreColor = (score: number) => {
     if (score < 40) return styles.priorScoreLow
@@ -180,14 +183,14 @@ export default function SessionReportPage() {
         </div>
       </div>
 
-      {clusters.length > 0 && (
+      {filteredClusters.length > 0 && (
         <div className={styles.section}>
           <h2 className={styles.sectionTitle}>
             <Brain size={18} />
-            헷갈림 클러스터 Top {clusters.length}
+            헷갈림 클러스터 Top {filteredClusters.length}
           </h2>
           <div className={styles.clusterList}>
-            {clusters.map((c) => (
+            {filteredClusters.map((c) => (
               <div
                 key={c.clusterId}
                 className={styles.clusterItem}

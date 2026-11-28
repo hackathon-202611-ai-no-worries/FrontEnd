@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Shield, UserCircle } from 'lucide-react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useStudentStore } from '@/stores/studentStore'
-import { Spinner } from '@/components/ui'
+import { BackButton, Spinner } from '@/components/ui'
 import type { JoinResponse } from '@/types/api'
 import styles from './JoinPage.module.css'
 
@@ -77,6 +77,7 @@ export default function JoinPage() {
 
   return (
     <div className={styles.container}>
+      <BackButton label="홈으로" fallbackPath="/" />
       <div className={styles.brandIcon}>
         <Shield size={28} color="var(--color-primary)" />
       </div>

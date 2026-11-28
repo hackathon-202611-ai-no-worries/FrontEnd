@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Heart, Shield, TrendingUp, MessageSquare, Info, ChevronLeft, Plus, Send, User, Clock, Loader2 } from 'lucide-react'
+import { Heart, Shield, TrendingUp, MessageSquare, Info, ChevronLeft, Plus, Send, User, Clock, Loader2, LogOut } from 'lucide-react'
 import { api, ApiRequestError } from '@/lib/api'
+import { containsProfanity } from '@/lib/profanityFilter'
 import { useSessionWs } from '@/hooks/useSessionWs'
 import { useToast } from '@/hooks/useToast'
 import { useStudentStore } from '@/stores/studentStore'
@@ -194,6 +195,7 @@ export default function StudentSessionPage() {
   }
 
   const visibleQuestions = questions.filter((q) => q.status !== 'HIDDEN')
+  const filteredClusters = topClusters.filter((c) => !containsProfanity(c.title))
 
   if (loading) {
     return (
@@ -231,9 +233,9 @@ export default function StudentSessionPage() {
               <TrendingUp size={14} />
               헷갈리는 주제 TOP 3
             </div>
-            {topClusters.length > 0 ? (
+            {filteredClusters.length > 0 ? (
               <div className={styles.topList}>
-                {topClusters.map((c) => (
+                {filteredClusters.map((c) => (
                   <div key={c.clusterId} className={styles.topItem}>
                     <span className={styles.topRank}>{c.rank}</span>
                     <span className={styles.topTitle}>{c.title}</span>
@@ -318,8 +320,8 @@ export default function StudentSessionPage() {
             <TrendingUp size={20} color="var(--color-primary)" />
             헷갈림 Top 3
           </div>
-          {topClusters.length > 0 ? (
-            topClusters.map((c) => (
+          {filteredClusters.length > 0 ? (
+            filteredClusters.map((c) => (
               <div key={c.clusterId} className={styles.topFullCard}>
                 <div className={styles.topFullCardHeader}>
                   <span className={styles.topFullRank}>{c.rank}</span>
@@ -381,6 +383,19 @@ export default function StudentSessionPage() {
               교수님은 질문 내용만 확인할 수 있으며, 누가 질문했는지 알 수 없습니다.
             </p>
           </div>
+          <button
+            className={styles.leaveBtn}
+            onClick={() => {
+              if (window.confirm('수업에서 나가시겠습니까?')) {
+                useStudentStore.getState().leave()
+                navigate('/', { replace: true })
+              }
+            }}
+            type="button"
+          >
+            <LogOut size={16} />
+            수업 나가기
+          </button>
         </div>
       )}
 

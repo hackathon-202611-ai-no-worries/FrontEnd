@@ -7,6 +7,8 @@ import {
   ChevronRight, Loader2, Heart, QrCode, ArrowLeft, X, FileText,
 } from 'lucide-react'
 import { api } from '@/lib/api'
+import { containsProfanity } from '@/lib/profanityFilter'
+import { BackButton } from '@/components/ui'
 import { useSessionWs } from '@/hooks/useSessionWs'
 import type { Session, Question, TopCluster, WsMessage } from '@/types/api'
 import styles from './LiveSessionPage.module.css'
@@ -201,6 +203,7 @@ export default function LiveSessionPage() {
   }
 
   const pendingCount = questions.filter((q) => q.aiStatus === 'PENDING').length
+  const filteredClusters = topClusters.filter((c) => !containsProfanity(c.title))
 
   const joinUrl = `${window.location.origin}/j/${session.joinCode}`
 
@@ -277,6 +280,7 @@ export default function LiveSessionPage() {
     <>
     {qrPortal}
     <div className={styles.page}>
+      <BackButton label="대시보드로" fallbackPath="/professor/dashboard" />
       <div className={styles.topBar}>
         <div className={styles.topLeft}>
           <span className={styles.liveBadge}>
@@ -318,13 +322,13 @@ export default function LiveSessionPage() {
             헷갈리는 주제 Top 3
           </div>
           <div className={styles.topList}>
-            {topClusters.length === 0 ? (
+            {filteredClusters.length === 0 ? (
               <div className={styles.emptyState}>
                 <Brain size={32} />
                 <p>아직 질문이 분석되지 않았습니다.<br />학생 질문이 모이면 자동으로 표시됩니다.</p>
               </div>
             ) : (
-              topClusters.map((cluster) => (
+              filteredClusters.map((cluster) => (
                 <div
                   key={cluster.clusterId}
                   className={styles.topCard}

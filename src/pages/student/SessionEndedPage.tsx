@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Heart, TrendingUp } from 'lucide-react'
 import { api } from '@/lib/api'
+import { containsProfanity } from '@/lib/profanityFilter'
 import { useStudentStore } from '@/stores/studentStore'
 import { Spinner } from '@/components/ui'
 import type { TopCluster } from '@/types/api'
@@ -74,14 +75,14 @@ export default function SessionEndedPage() {
         </div>
       </div>
 
-      {topClusters.length > 0 && (
+      {topClusters.filter((c) => !containsProfanity(c.title)).length > 0 && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: 'var(--color-primary)' }}>
             <TrendingUp size={14} />
             가장 헷갈렸던 주제
           </div>
           <div className={styles.topList}>
-            {topClusters.map((c) => (
+            {topClusters.filter((c) => !containsProfanity(c.title)).map((c) => (
               <div key={c.clusterId} className={styles.topItem}>
                 <span className={styles.topRank}>{c.rank}</span>
                 <span className={styles.topTitle}>{c.title}</span>

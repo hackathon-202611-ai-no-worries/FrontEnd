@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Map, Loader2, AlertTriangle } from 'lucide-react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useAuthStore } from '@/stores/authStore'
+import { BackButton } from '@/components/ui'
 
 import styles from './LoginPage.module.css'
 
@@ -41,6 +42,7 @@ export default function LoginPage() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
+        <BackButton label="홈으로" fallbackPath="/" />
         <div className={styles.brand}>
           <div className={styles.logo}>
             <Map size={28} />
