@@ -35,8 +35,9 @@ export default function DashboardPage() {
   const loadSessions = useCallback(async () => {
     setSessionsLoading(true)
     try {
-      const data = await api.get<Session[]>('/sessions')
-      setSessions(Array.isArray(data) ? data : [])
+      const data = await api.get<Session[] | { items: Session[] }>('/sessions')
+      const list = Array.isArray(data) ? data : (data as { items: Session[] }).items ?? []
+      setSessions(list)
     } catch {
       setSessions([])
     } finally {
@@ -47,12 +48,14 @@ export default function DashboardPage() {
   const loadUnits = useCallback(async () => {
     setUnitsLoading(true)
     try {
-      const [data, cs] = await Promise.all([
-        api.get<Unit[]>('/units'),
-        api.get<ConceptScore[]>('/professors/me/concept-scores').catch(() => []),
+      const [data, csRaw] = await Promise.all([
+        api.get<Unit[] | { items: Unit[] }>('/units'),
+        api.get<ConceptScore[] | { items: ConceptScore[] }>('/professors/me/concept-scores').catch(() => []),
       ])
-      setUnits(Array.isArray(data) ? data : [])
-      setConceptScores(Array.isArray(cs) ? cs : [])
+      const unitList = Array.isArray(data) ? data : (data as { items: Unit[] }).items ?? []
+      const csList = Array.isArray(csRaw) ? csRaw : (csRaw as { items: ConceptScore[] }).items ?? []
+      setUnits(unitList)
+      setConceptScores(csList)
     } catch {
       setUnits([])
     } finally {
@@ -412,26 +415,24 @@ export default function DashboardPage() {
                         {u.description && (
                           <div className={styles.unitDesc}>{u.description}</div>
                         )}
-                        {cs && (
-                          <div className={styles.unitStats}>
-                            <span className={styles.unitStat}>
-                              <MessageSquare size={12} />
-                              질문 {cs.questionCount}개
-                            </span>
-                            <span className={styles.unitStat}>
-                              <Users size={12} />
-                              학생 {cs.uniqueStudentCount}명
-                            </span>
-                            <span className={styles.unitStat}>
-                              <AlertTriangle size={12} />
-                              미해결 {(cs.unresolvedRatio * 100).toFixed(0)}%
-                            </span>
-                            <span className={styles.unitStat}>
-                              <BarChart2 size={12} />
-                              혼란도 {cs.score}점
-                            </span>
-                          </div>
-                        )}
+                        <div className={styles.unitStats}>
+                          <span className={styles.unitStat}>
+                            <MessageSquare size={12} />
+                            질문 {cs?.questionCount ?? 0}개
+                          </span>
+                          <span className={styles.unitStat}>
+                            <Users size={12} />
+                            학생 {cs?.uniqueStudentCount ?? 0}명
+                          </span>
+                          <span className={styles.unitStat}>
+                            <AlertTriangle size={12} />
+                            미해결 {((cs?.unresolvedRatio ?? 0) * 100).toFixed(0)}%
+                          </span>
+                          <span className={styles.unitStat}>
+                            <BarChart2 size={12} />
+                            혼란도 {cs?.score ?? 0}점
+                          </span>
+                        </div>
                       </div>
                       <button
                         className={styles.unitSupplementBtn}
