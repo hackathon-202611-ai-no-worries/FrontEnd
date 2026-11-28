@@ -4,7 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts'
 import { api } from '@/lib/api'
-import type { Session, ConceptScore, Unit } from '@/types/api'
+import type { Session, ConceptScore, Unit, SessionStats } from '@/types/api'
 import styles from './AnalyticsDashboardPage.module.css'
 
 interface UnitScoreRow {
@@ -14,13 +14,14 @@ interface UnitScoreRow {
   questionCount: number
   uniqueStudentCount: number
   unresolvedRatio: number
+  sessionCount: number
 }
 
 export default function AnalyticsDashboardPage() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [units, setUnits] = useState<Unit[]>([])
   const [conceptScores, setConceptScores] = useState<ConceptScore[]>([])
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('all')
+  const [unitStatsMap, setUnitStatsMap] = useState<Record<string, { questionCount: number; uniqueStudentCount: number; answeredCount: number }>>({})
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [sortKey, setSortKey] = useState<'score' | 'title'>('score')
@@ -29,14 +30,40 @@ export default function AnalyticsDashboardPage() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [sess, u, cs] = await Promise.all([
-        api.get<Session[]>('/sessions').catch(() => []),
-        api.get<Unit[]>('/units').catch(() => []),
-        api.get<ConceptScore[]>('/professors/me/concept-scores').catch(() => []),
+      const [sessRaw, uRaw, csRaw] = await Promise.all([
+        api.get<Session[] | { items: Session[] }>('/sessions').catch(() => []),
+        api.get<Unit[] | { items: Unit[] }>('/units').catch(() => []),
+        api.get<ConceptScore[] | { items: ConceptScore[] }>('/professors/me/concept-scores').catch(() => []),
       ])
-      setSessions(Array.isArray(sess) ? sess : [])
-      setUnits(Array.isArray(u) ? u : [])
-      setConceptScores(Array.isArray(cs) ? cs : [])
+      const sessList = Array.isArray(sessRaw) ? sessRaw : (sessRaw as { items: Session[] }).items ?? []
+      const unitList = Array.isArray(uRaw) ? uRaw : (uRaw as { items: Unit[] }).items ?? []
+      const csList = Array.isArray(csRaw) ? csRaw : (csRaw as { items: ConceptScore[] }).items ?? []
+      setSessions(sessList)
+      setUnits(unitList)
+      setConceptScores(csList)
+
+      const endedSessions = sessList.filter((s) => s.status === 'ENDED')
+      const statsMap: Record<string, { questionCount: number; uniqueStudentCount: number; answeredCount: number }> = {}
+
+      const statsResults = await Promise.allSettled(
+        endedSessions.map((s) =>
+          api.get<SessionStats>(`/sessions/${s.id}/stats`).then((st) => ({ sessionId: s.id, unitIds: s.unitIds, stats: st }))
+        )
+      )
+
+      for (const r of statsResults) {
+        if (r.status !== 'fulfilled') continue
+        const { unitIds, stats } = r.value
+        if (!unitIds?.length || !stats) continue
+        for (const uid of unitIds) {
+          if (!statsMap[uid]) statsMap[uid] = { questionCount: 0, uniqueStudentCount: 0, answeredCount: 0 }
+          statsMap[uid].questionCount += stats.questionCount ?? 0
+          statsMap[uid].uniqueStudentCount += stats.participantCount ?? 0
+          statsMap[uid].answeredCount += stats.answeredCount ?? 0
+        }
+      }
+
+      setUnitStatsMap(statsMap)
     } catch {
       // silent
     } finally {
@@ -53,15 +80,30 @@ export default function AnalyticsDashboardPage() {
   }, [units])
 
   const rows: UnitScoreRow[] = useMemo(() => {
-    return conceptScores.map((cs) => ({
-      unitId: cs.unitId,
-      title: unitMap[cs.unitId] ?? cs.unitId,
-      score: cs.score,
-      questionCount: cs.questionCount ?? 0,
-      uniqueStudentCount: cs.uniqueStudentCount ?? 0,
-      unresolvedRatio: cs.unresolvedRatio ?? 0,
-    }))
-  }, [conceptScores, unitMap])
+    const allUnitIds = new Set([
+      ...units.map((u) => u.id),
+      ...conceptScores.map((cs) => cs.unitId),
+    ])
+
+    return Array.from(allUnitIds).map((uid) => {
+      const cs = conceptScores.find((c) => c.unitId === uid)
+      const aggStats = unitStatsMap[uid]
+      const linkedSessions = sessions.filter((s) => s.unitIds?.includes(uid))
+      const qCount = cs?.questionCount ?? aggStats?.questionCount ?? 0
+      const sCount = cs?.uniqueStudentCount ?? aggStats?.uniqueStudentCount ?? 0
+      const answered = aggStats?.answeredCount ?? 0
+      const unresolvedRatio = cs?.unresolvedRatio ?? (qCount > 0 ? (qCount - answered) / qCount : 0)
+      return {
+        unitId: uid,
+        title: unitMap[uid] ?? uid,
+        score: cs?.score ?? 0,
+        questionCount: qCount,
+        uniqueStudentCount: sCount,
+        unresolvedRatio,
+        sessionCount: linkedSessions.length,
+      }
+    })
+  }, [units, conceptScores, unitStatsMap, sessions, unitMap])
 
   const filteredRows = useMemo(() => {
     let r = rows
@@ -85,10 +127,8 @@ export default function AnalyticsDashboardPage() {
     return Math.round(rows.reduce((s, r) => s + r.score, 0) / rows.length)
   }, [rows])
 
-  const totalQuestions = useMemo(() => {
-    const sum = rows.reduce((s, r) => s + r.questionCount, 0)
-    return sum || null
-  }, [rows])
+  const totalQuestions = useMemo(() => rows.reduce((s, r) => s + r.questionCount, 0), [rows])
+  const totalStudents = useMemo(() => rows.reduce((s, r) => s + r.uniqueStudentCount, 0), [rows])
 
   const endedSessions = useMemo(() => sessions.filter((s) => s.status === 'ENDED'), [sessions])
 
@@ -125,7 +165,7 @@ export default function AnalyticsDashboardPage() {
     return (
       <div className={styles.page}>
         <div className={styles.headerRow}>
-          <h2 className={styles.title}>학습 취약점 분석</h2>
+          <h2 className={styles.title}>학습 분석</h2>
         </div>
         <div className={styles.emptyState}>
           <AlertTriangle size={32} />
@@ -138,19 +178,7 @@ export default function AnalyticsDashboardPage() {
   return (
     <div className={styles.page}>
       <div className={styles.headerRow}>
-        <h2 className={styles.title}>학습 취약점 분석</h2>
-        <div className={styles.filters}>
-          <select
-            className={styles.filterSelect}
-            value={selectedSessionId}
-            onChange={(e) => setSelectedSessionId(e.target.value)}
-          >
-            <option value="all">전체 수업</option>
-            {endedSessions.map((s) => (
-              <option key={s.id} value={s.id}>{s.title}</option>
-            ))}
-          </select>
-        </div>
+        <h2 className={styles.title}>학습 분석</h2>
       </div>
 
       <div className={styles.kpiGrid}>
@@ -168,13 +196,13 @@ export default function AnalyticsDashboardPage() {
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}>총 질문 수</div>
-          <div className={styles.kpiValue}>{totalQuestions ?? '—'}</div>
+          <div className={styles.kpiValue}>{totalQuestions || '—'}</div>
           <div className={styles.kpiSub}>전체 단원 합계</div>
         </div>
         <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>완료된 수업</div>
-          <div className={styles.kpiValue}>{endedSessions.length}</div>
-          <div className={styles.kpiSub}>전체 {sessions.length}개 중</div>
+          <div className={styles.kpiLabel}>총 참여 학생</div>
+          <div className={styles.kpiValue}>{totalStudents || '—'}</div>
+          <div className={styles.kpiSub}>완료된 수업 {endedSessions.length}회</div>
         </div>
       </div>
 
@@ -228,11 +256,11 @@ export default function AnalyticsDashboardPage() {
               <div className={styles.insightInfo}>
                 <div className={styles.insightName}>{item.title}</div>
                 <div className={styles.insightMeta}>
-                {item.questionCount ? `질문 ${item.questionCount}개` : ''}
-                {item.questionCount && item.uniqueStudentCount ? ' · ' : ''}
-                {item.uniqueStudentCount ? `${item.uniqueStudentCount}명` : ''}
-                {!item.questionCount && !item.uniqueStudentCount ? `이해도 ${item.score}점` : ''}
-              </div>
+                  {item.questionCount ? `질문 ${item.questionCount}개` : ''}
+                  {item.questionCount && item.uniqueStudentCount ? ' · ' : ''}
+                  {item.uniqueStudentCount ? `${item.uniqueStudentCount}명` : ''}
+                  {!item.questionCount && !item.uniqueStudentCount ? `이해도 ${item.score}점` : ''}
+                </div>
               </div>
               <div className={styles.insightBar}>
                 <div
@@ -276,6 +304,7 @@ export default function AnalyticsDashboardPage() {
               <th>질문 수</th>
               <th>관련 학생</th>
               <th>미해결 비율</th>
+              <th>수업 횟수</th>
             </tr>
           </thead>
           <tbody>
@@ -290,6 +319,7 @@ export default function AnalyticsDashboardPage() {
                 <td>{row.questionCount || '—'}</td>
                 <td>{row.uniqueStudentCount ? `${row.uniqueStudentCount}명` : '—'}</td>
                 <td>{row.unresolvedRatio ? `${Math.round(row.unresolvedRatio * 100)}%` : '—'}</td>
+                <td>{row.sessionCount}회</td>
               </tr>
             ))}
           </tbody>

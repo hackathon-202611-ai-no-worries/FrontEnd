@@ -5,6 +5,7 @@ import {
   Loader2, AlertTriangle, Sparkles, ArrowLeft, Square, CheckCircle2,
 } from 'lucide-react'
 import { api } from '@/lib/api'
+import { exportElementToPdf } from '@/lib/pdfExport'
 import type { ClusterDetail, ExplanationDraft, Job } from '@/types/api'
 import styles from './ClusterDetailPage.module.css'
 
@@ -34,9 +35,9 @@ export default function ClusterDetailPage() {
   const [generating, setGenerating] = useState(false)
   const [jobStatus, setJobStatus] = useState<string | null>(null)
   const [jobError, setJobError] = useState(false)
-  const [lastJobId, setLastJobId] = useState<string | null>(null)
   const [pdfLoading, setPdfLoading] = useState(false)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const draftRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!clusterId || !sessionId) return
@@ -83,11 +84,16 @@ export default function ClusterDetailPage() {
             stopPolling()
             setJobStatus(null)
             setGenerating(false)
-            setLastJobId(j.jobId)
             api.get<{ items: ExplanationDraft[] }>(`/clusters/${clusterId}/explanations`)
-              .then((r) => setDrafts(r.items ?? []))
+              .then((r) => {
+                setDrafts(r.items ?? [])
+                setTimeout(() => {
+                  if (draftRef.current) {
+                    exportElementToPdf(draftRef.current, `재설명_초안_${cluster?.title ?? clusterId}.pdf`).catch(() => {})
+                  }
+                }, 500)
+              })
               .catch(() => {})
-            api.downloadPdf(`/jobs/${j.jobId}/pdf`, '').catch(() => {})
           } else if (j.status === 'FAILED') {
             stopPolling()
             setJobStatus(null)
@@ -246,8 +252,8 @@ export default function ClusterDetailPage() {
           다시 설명할 실마리 — AI가 관련 질문을 바탕으로 수업에서 참고할 초안을 준비해요.
         </p>
 
-        {drafts.map((d) => (
-          <div key={d.id} className={styles.draftCard}>
+        {drafts.map((d, idx) => (
+          <div key={d.id} className={styles.draftCard} ref={idx === 0 ? draftRef : undefined}>
             <div className={styles.draftLabel}>
               <CheckCircle2 size={14} />
               AI 초안 · 생성 완료
@@ -269,25 +275,24 @@ export default function ClusterDetailPage() {
               <AlertTriangle size={14} />
               AI 생성 초안입니다. 수업 맥락과 정확성을 확인한 뒤 활용하세요.
             </div>
-            {lastJobId && (
-              <button
-                className={styles.pdfBtn}
-                disabled={pdfLoading}
-                onClick={async () => {
-                  setPdfLoading(true)
-                  try {
-                    await api.downloadPdf(`/jobs/${lastJobId}/pdf`, `재설명_초안_${cluster?.title ?? clusterId}.pdf`)
-                  } catch {
-                    alert('PDF 다운로드에 실패했습니다.')
-                  } finally {
-                    setPdfLoading(false)
-                  }
-                }}
-              >
-                <Download size={14} />
-                {pdfLoading ? '다운로드 중...' : '재설명 초안 PDF 다운로드'}
-              </button>
-            )}
+            <button
+              className={styles.pdfBtn}
+              disabled={pdfLoading}
+              onClick={async () => {
+                if (!draftRef.current) return
+                setPdfLoading(true)
+                try {
+                  await exportElementToPdf(draftRef.current, `재설명_초안_${cluster?.title ?? clusterId}.pdf`)
+                } catch {
+                  alert('PDF 생성에 실패했습니다.')
+                } finally {
+                  setPdfLoading(false)
+                }
+              }}
+            >
+              <Download size={14} />
+              {pdfLoading ? 'PDF 생성 중...' : '재설명 초안 PDF'}
+            </button>
           </div>
         ))}
 

@@ -8,6 +8,7 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
 import { api } from '@/lib/api'
+import { exportElementToPdf } from '@/lib/pdfExport'
 import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import type {
   Session, SessionStats, TimelinePoint, TopCluster,
@@ -31,6 +32,7 @@ export default function SessionReportPage() {
   const [reportGenerating, setReportGenerating] = useState(false)
   const [reportGenStatus, setReportGenStatus] = useState<string | null>(null)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const reportPageRef = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
     if (!sessionId) return
@@ -82,8 +84,14 @@ export default function SessionReportPage() {
             setReportGenerating(false)
             setReportError(false)
             const r = await api.get<SessionReport>(`/sessions/${sessionId}/report`).catch(() => null)
-            if (r) setReport(r)
-            api.downloadPdf(`/sessions/${sessionId}/report/pdf`, '').catch(() => {})
+            if (r) {
+              setReport(r)
+              setTimeout(() => {
+                if (reportPageRef.current) {
+                  exportElementToPdf(reportPageRef.current, `리포트_${session?.title ?? sessionId}.pdf`).catch(() => {})
+                }
+              }, 500)
+            }
           } else if (j.status === 'FAILED') {
             if (pollRef.current) clearInterval(pollRef.current)
             setReportGenStatus(null)
@@ -136,7 +144,7 @@ export default function SessionReportPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} ref={reportPageRef}>
       <button className={styles.backLink} onClick={() => navigate('/professor/dashboard')}>
         <ChevronLeft size={16} />
         대시보드로 돌아가기
@@ -291,18 +299,19 @@ export default function SessionReportPage() {
               className={styles.pdfBtn}
               disabled={pdfLoading}
               onClick={async () => {
+                if (!reportPageRef.current) return
                 setPdfLoading(true)
                 try {
-                  await api.downloadPdf(`/sessions/${sessionId}/report/pdf`, `리포트_${session?.title ?? sessionId}.pdf`)
+                  await exportElementToPdf(reportPageRef.current, `리포트_${session?.title ?? sessionId}.pdf`)
                 } catch {
-                  alert('PDF 다운로드에 실패했습니다.')
+                  alert('PDF 생성에 실패했습니다.')
                 } finally {
                   setPdfLoading(false)
                 }
               }}
             >
               <Download size={14} />
-              {pdfLoading ? '다운로드 중...' : '리포트 PDF 다운로드'}
+              {pdfLoading ? 'PDF 생성 중...' : '리포트 PDF'}
             </button>
           </div>
         ) : (

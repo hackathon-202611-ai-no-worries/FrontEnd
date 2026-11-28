@@ -6,6 +6,8 @@ import { lazy, Suspense } from 'react'
 const LoginPage = lazy(() => import('@/pages/professor/LoginPage'))
 const ProfessorLayout = lazy(() => import('@/pages/professor/ProfessorLayout'))
 const DashboardPage = lazy(() => import('@/pages/professor/DashboardPage'))
+const UnitsPage = lazy(() => import('@/pages/professor/UnitsPage'))
+const AnalyticsDashboardPage = lazy(() => import('@/pages/professor/AnalyticsDashboardPage'))
 const LiveSessionPage = lazy(() => import('@/pages/professor/LiveSessionPage'))
 const ClusterDetailPage = lazy(() => import('@/pages/professor/ClusterDetailPage'))
 const SessionReportPage = lazy(() => import('@/pages/professor/SessionReportPage'))
@@ -58,6 +60,8 @@ export default function App() {
             <ProtectedRoute><ProfessorLayout /></ProtectedRoute>
           }>
             <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="units" element={<UnitsPage />} />
+            <Route path="analytics" element={<AnalyticsDashboardPage />} />
             <Route path="session/:sessionId" element={<LiveSessionPage />} />
             <Route path="session/:sessionId/cluster/:clusterId" element={<ClusterDetailPage />} />
             <Route path="session/:sessionId/report" element={<SessionReportPage />} />
