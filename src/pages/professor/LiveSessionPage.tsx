@@ -22,6 +22,7 @@ export default function LiveSessionPage() {
   const [questionCount, setQuestionCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [showQrModal, setShowQrModal] = useState(false)
+  const [sortBy, setSortBy] = useState<'rank' | 'empathy'>('rank')
   const qrTriggerRef = useRef<HTMLButtonElement>(null)
   const qrModalRef = useRef<HTMLDivElement>(null)
 
@@ -163,7 +164,14 @@ export default function LiveSessionPage() {
     )
   }
 
-  const filteredClusters = topClusters.filter((c) => !containsProfanity(c.title))
+  const filteredClusters = topClusters
+    .filter((c) => !containsProfanity(c.title))
+    .slice()
+    .sort((a, b) =>
+      sortBy === 'empathy'
+        ? b.uniqueStudentCount - a.uniqueStudentCount
+        : a.rank - b.rank,
+    )
 
   const joinUrl = `${window.location.origin}/j/${session.joinCode}`
 
@@ -277,6 +285,22 @@ export default function LiveSessionPage() {
           <div className={styles.panelHeader}>
             <Brain size={18} />
             헷갈리는 주제 요약
+            <div className={styles.sortToggle}>
+              <button
+                className={`${styles.sortBtn} ${sortBy === 'rank' ? styles.sortBtnActive : ''}`}
+                onClick={() => setSortBy('rank')}
+                type="button"
+              >
+                혼란도순
+              </button>
+              <button
+                className={`${styles.sortBtn} ${sortBy === 'empathy' ? styles.sortBtnActive : ''}`}
+                onClick={() => setSortBy('empathy')}
+                type="button"
+              >
+                공감순
+              </button>
+            </div>
           </div>
           <div className={styles.topList}>
             {filteredClusters.length === 0 ? (
@@ -285,20 +309,20 @@ export default function LiveSessionPage() {
                 <p>아직 질문이 분석되지 않았습니다.<br />학생 질문이 모이면 자동으로 표시됩니다.</p>
               </div>
             ) : (
-              filteredClusters.map((cluster) => (
+              filteredClusters.map((cluster, idx) => (
                 <div
                   key={cluster.clusterId}
                   className={styles.topCard}
                   onClick={() => navigate(`/professor/session/${sessionId}/cluster/${cluster.clusterId}`)}
                 >
-                  <div className={`${styles.topRank} ${getRankClass(cluster.rank)}`}>
-                    {cluster.rank}
+                  <div className={`${styles.topRank} ${getRankClass(sortBy === 'rank' ? cluster.rank : idx + 1)}`}>
+                    {sortBy === 'rank' ? cluster.rank : idx + 1}
                   </div>
                   <div className={styles.topInfo}>
                     <div className={styles.topTitle}>{cluster.title}</div>
                     <div className={styles.topMeta}>
                       <span>질문 {cluster.questionCount}개</span>
-                      <span>{cluster.uniqueStudentCount}명 관련</span>
+                      <span>{cluster.uniqueStudentCount}명 공감</span>
                       <span>혼란도 {(cluster.confusionScore ?? 0).toFixed(0)}점</span>
                     </div>
                     <div className={styles.scoreMeter}>
@@ -314,16 +338,6 @@ export default function LiveSessionPage() {
                 </div>
               ))
             )}
-          </div>
-        </div>
-
-        <div className={styles.sidePanel}>
-          <div className={styles.qrSection}>
-            <div className={styles.qrTitle}>학생 입장 QR</div>
-            <div className={styles.qrCode}>
-              <QRCodeSVG value={joinUrl} size={140} />
-            </div>
-            <div className={styles.joinCode}>{session.joinCode}</div>
           </div>
         </div>
       </div>
