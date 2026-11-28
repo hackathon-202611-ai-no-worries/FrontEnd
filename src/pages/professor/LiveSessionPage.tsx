@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useParams, useNavigate } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import {
-  Square, Brain, Heart,
+  Square, Brain, Heart, Send,
   ChevronRight, Loader2, QrCode, ArrowLeft, X, FileText,
 } from 'lucide-react'
 import { api } from '@/lib/api'
@@ -24,6 +24,9 @@ export default function LiveSessionPage() {
   const [loading, setLoading] = useState(true)
   const [showQrModal, setShowQrModal] = useState(false)
   const [sortBy, setSortBy] = useState<'rank' | 'empathy'>('rank')
+  const [answeringId, setAnsweringId] = useState<string | null>(null)
+  const [answerContent, setAnswerContent] = useState('')
+  const [answerSending, setAnswerSending] = useState(false)
   const qrTriggerRef = useRef<HTMLButtonElement>(null)
   const qrModalRef = useRef<HTMLDivElement>(null)
 
@@ -90,6 +93,23 @@ export default function LiveSessionPage() {
         break
     }
   })
+
+  const handleAnswer = async (questionId: string) => {
+    if (!answerContent.trim()) return
+    setAnswerSending(true)
+    try {
+      await api.post(`/questions/${questionId}/answer`, { content: answerContent.trim() })
+      setQuestions((prev) =>
+        prev.map((q) => q.id === questionId ? { ...q, answerContent: answerContent.trim(), status: 'ANSWERED' as const } : q)
+      )
+      setAnsweringId(null)
+      setAnswerContent('')
+    } catch {
+      alert('답변 전송에 실패했습니다.')
+    } finally {
+      setAnswerSending(false)
+    }
+  }
 
   const handleEnd = async () => {
     if (!sessionId) return
@@ -371,6 +391,34 @@ export default function LiveSessionPage() {
                           <Heart size={12} /> {q.upvoteCount}명 공감
                         </span>
                       </div>
+                      {q.answerContent && (
+                        <div className={styles.answerBox}>
+                          <span className={styles.answerLabel}>답변</span>
+                          <span>{q.answerContent}</span>
+                        </div>
+                      )}
+                      {!q.answerContent && answeringId === q.id ? (
+                        <div className={styles.answerForm}>
+                          <textarea
+                            className={styles.answerInput}
+                            value={answerContent}
+                            onChange={(e) => setAnswerContent(e.target.value)}
+                            placeholder="답변을 입력하세요..."
+                            rows={2}
+                            autoFocus
+                          />
+                          <div className={styles.answerActions}>
+                            <button className={styles.answerCancel} onClick={() => { setAnsweringId(null); setAnswerContent('') }} type="button">취소</button>
+                            <button className={styles.answerSend} onClick={() => handleAnswer(q.id)} disabled={answerSending || !answerContent.trim()} type="button">
+                              <Send size={12} /> {answerSending ? '전송 중...' : '답변'}
+                            </button>
+                          </div>
+                        </div>
+                      ) : !q.answerContent ? (
+                        <button className={styles.answerBtn} onClick={() => { setAnsweringId(q.id); setAnswerContent('') }} type="button">
+                          답변하기
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                 ))
