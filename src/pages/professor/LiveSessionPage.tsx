@@ -7,7 +7,7 @@ import {
   ChevronRight, Loader2, QrCode, ArrowLeft, X, FileText,
 } from 'lucide-react'
 import { api } from '@/lib/api'
-import { containsProfanity } from '@/lib/profanityFilter'
+import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import { BackButton } from '@/components/ui'
 import { useSessionWs } from '@/hooks/useSessionWs'
 import type { Session, TopCluster, Question, WsMessage } from '@/types/api'
@@ -176,12 +176,12 @@ export default function LiveSessionPage() {
   }
 
   const filteredClusters = topClusters
-    .filter((c) => !containsProfanity(c.title))
+    .filter((c) => !containsProfanity(c.title) && !isGreetingOrNoise(c.title))
     .slice()
     .sort((a, b) => a.rank - b.rank)
 
   const topEmpathyQuestions = questions
-    .filter((q) => q.upvoteCount > 0 && !containsProfanity(q.content))
+    .filter((q) => q.upvoteCount > 0 && !containsProfanity(q.content) && !isGreetingOrNoise(q.content))
     .slice()
     .sort((a, b) => b.upvoteCount - a.upvoteCount)
     .slice(0, 10)

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Heart, Shield, TrendingUp, MessageSquare, Info, ChevronLeft, Plus, Send, User, Clock, Loader2, LogOut } from 'lucide-react'
 import { api, ApiRequestError } from '@/lib/api'
-import { containsProfanity } from '@/lib/profanityFilter'
+import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import { useSessionWs } from '@/hooks/useSessionWs'
 import { useToast } from '@/hooks/useToast'
 import { useStudentStore } from '@/stores/studentStore'
@@ -195,7 +195,7 @@ export default function StudentSessionPage() {
   }
 
   const visibleQuestions = questions.filter((q) => q.status !== 'HIDDEN')
-  const filteredClusters = topClusters.filter((c) => !containsProfanity(c.title))
+  const filteredClusters = topClusters.filter((c) => !containsProfanity(c.title) && !isGreetingOrNoise(c.title))
 
   if (loading) {
     return (

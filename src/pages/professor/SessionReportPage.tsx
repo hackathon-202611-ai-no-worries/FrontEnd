@@ -8,7 +8,7 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
 import { api } from '@/lib/api'
-import { containsProfanity } from '@/lib/profanityFilter'
+import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import type {
   Session, SessionStats, TimelinePoint, TopCluster,
   PriorConcept, SessionReport,
@@ -60,7 +60,7 @@ export default function SessionReportPage() {
 
   useEffect(() => { load() }, [load])
 
-  const filteredClusters = clusters.filter((c) => !containsProfanity(c.title))
+  const filteredClusters = clusters.filter((c) => !containsProfanity(c.title) && !isGreetingOrNoise(c.title))
 
   const scoreColor = (score: number) => {
     if (score < 40) return styles.priorScoreLow

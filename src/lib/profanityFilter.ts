@@ -22,7 +22,41 @@ const PROFANITY_PATTERNS = [
   /damn/i,
 ]
 
+const GREETING_PATTERNS = [
+  /^안녕+하?세?요?[.!?~]*$/,
+  /^하이+[.!?~]*$/,
+  /^헬로+[.!?~]*$/,
+  /^ㅎㅇ+$/,
+  /^ㅎㅎ+$/,
+  /^ㅋ+$/,
+  /^ㄱㄱ+$/,
+  /^hi+[.!?~]*$/i,
+  /^hello+[.!?~]*$/i,
+  /^hey+[.!?~]*$/i,
+  /^yo+[.!?~]*$/i,
+  /^sup[.!?~]*$/i,
+  /^반갑습니다[.!?~]*$/,
+  /^감사합니다[.!?~]*$/,
+  /^수고하세요[.!?~]*$/,
+  /^테스트+[.!?~]*$/,
+  /^test+[.!?~]*$/i,
+  /^ㅇㅇ+$/,
+  /^ㄴㄴ+$/,
+  /^ㅎ+$/,
+  /^\.+$/,
+  /^ㅋㅋ+$/,
+  /^ㅎㅎ+$/,
+  /^ㅠㅠ+$/,
+  /^ㅜㅜ+$/,
+]
+
 export function containsProfanity(text: string): boolean {
   const normalized = text.replace(/\s/g, '')
   return PROFANITY_PATTERNS.some((p) => p.test(normalized))
+}
+
+export function isGreetingOrNoise(text: string): boolean {
+  const normalized = text.replace(/\s/g, '').trim()
+  if (normalized.length <= 2) return true
+  return GREETING_PATTERNS.some((p) => p.test(normalized))
 }
