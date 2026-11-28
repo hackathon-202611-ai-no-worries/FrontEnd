@@ -436,6 +436,14 @@
 .scoreMedium { background: var(--color-warning); }
 .scoreLow { background: var(--color-success); }
 
+.empathyCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
 .detailLink {
   display: flex;
   align-items: center;
