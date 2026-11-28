@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ChevronLeft, MessageCircle, Brain, Heart, Download,
+  ChevronLeft, MessageCircle, Brain, Heart, Download, Send,
   Loader2, AlertTriangle, Sparkles, ArrowLeft, Square, CheckCircle2,
 } from 'lucide-react'
 import { api } from '@/lib/api'
@@ -23,6 +23,9 @@ export default function ClusterDetailPage() {
   const [loading, setLoading] = useState(true)
   const [drafts, setDrafts] = useState<ExplanationDraft[]>([])
 
+  const [answeringId, setAnsweringId] = useState<string | null>(null)
+  const [answerContent, setAnswerContent] = useState('')
+  const [answerSending, setAnswerSending] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [style, setStyle] = useState<string>('ANALOGY')
   const [targetLevel, setTargetLevel] = useState('학부 2학년')
@@ -104,6 +107,29 @@ export default function ClusterDetailPage() {
     }
   }
 
+  const handleAnswer = async (questionId: string) => {
+    if (!answerContent.trim()) return
+    setAnswerSending(true)
+    try {
+      await api.post(`/questions/${questionId}/answer`, { content: answerContent.trim() })
+      setCluster((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          questions: prev.questions.map((q) =>
+            q.id === questionId ? { ...q, answerContent: answerContent.trim(), status: 'ANSWERED' as const } : q,
+          ),
+        }
+      })
+      setAnsweringId(null)
+      setAnswerContent('')
+    } catch {
+      alert('답변 전송에 실패했습니다.')
+    } finally {
+      setAnswerSending(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className={styles.loadingCenter}>
@@ -151,11 +177,57 @@ export default function ClusterDetailPage() {
           {cluster.questions?.length > 0 ? (
             cluster.questions.map((q) => (
               <div key={q.id} className={styles.questionItem}>
-                <span className={styles.questionItemText}>{q.content}</span>
-                <span className={styles.questionItemUpvote}>
-                  <Heart size={14} />
-                  {q.upvoteCount}
-                </span>
+                <div className={styles.questionItemRow}>
+                  <span className={styles.questionItemText}>{q.content}</span>
+                  <span className={styles.questionItemUpvote}>
+                    <Heart size={14} />
+                    {q.upvoteCount}
+                  </span>
+                </div>
+                {q.answerContent && (
+                  <div className={styles.answerBox}>
+                    <div className={styles.answerLabel}>답변</div>
+                    <p className={styles.answerText}>{q.answerContent}</p>
+                  </div>
+                )}
+                {!q.answerContent && answeringId === q.id ? (
+                  <div className={styles.answerForm}>
+                    <textarea
+                      className={styles.answerInput}
+                      value={answerContent}
+                      onChange={(e) => setAnswerContent(e.target.value)}
+                      placeholder="답변을 입력하세요..."
+                      rows={3}
+                      autoFocus
+                    />
+                    <div className={styles.answerActions}>
+                      <button
+                        className={styles.answerCancel}
+                        onClick={() => { setAnsweringId(null); setAnswerContent('') }}
+                        type="button"
+                      >
+                        취소
+                      </button>
+                      <button
+                        className={styles.answerSend}
+                        onClick={() => handleAnswer(q.id)}
+                        disabled={answerSending || !answerContent.trim()}
+                        type="button"
+                      >
+                        <Send size={14} />
+                        {answerSending ? '전송 중...' : '답변'}
+                      </button>
+                    </div>
+                  </div>
+                ) : !q.answerContent ? (
+                  <button
+                    className={styles.answerBtn}
+                    onClick={() => { setAnsweringId(q.id); setAnswerContent('') }}
+                    type="button"
+                  >
+                    답변하기
+                  </button>
+                ) : null}
               </div>
             ))
           ) : (
