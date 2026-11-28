@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://backend-production-b7ccb5cc.up.railway.app/api/:path*"
+    },
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
     }
   ]
 }
