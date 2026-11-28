@@ -304,7 +304,7 @@ export default function LiveSessionPage() {
                 onClick={() => setSortBy('rank')}
                 type="button"
               >
-                혼란도순
+                이해도순
               </button>
               <button
                 className={`${styles.sortBtn} ${sortBy === 'empathy' ? styles.sortBtnActive : ''}`}
@@ -337,7 +337,7 @@ export default function LiveSessionPage() {
                       <div className={styles.topMeta}>
                         <span>질문 {cluster.questionCount}개</span>
                         <span>{cluster.uniqueStudentCount}명 관련</span>
-                        <span>혼란도 {(cluster.confusionScore ?? 0).toFixed(0)}점</span>
+                        <span>이해도 {(cluster.confusionScore ?? 0).toFixed(0)}점</span>
                       </div>
                       <div className={styles.scoreMeter}>
                         <div

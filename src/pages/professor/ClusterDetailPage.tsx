@@ -156,7 +156,7 @@ export default function ClusterDetailPage() {
         <div className={styles.stats}>
           <div className={styles.stat}>
             <span className={styles.statValue}>{cluster.confusionScore?.toFixed(0) ?? '-'}</span>
-            <span className={styles.statLabel}>혼란도 점수</span>
+            <span className={styles.statLabel}>이해도 점수</span>
           </div>
           <div className={styles.stat}>
             <span className={styles.statValue}>{cluster.questionCount}</span>

@@ -440,7 +440,7 @@ export default function DashboardPage() {
                           )}
                           <span className={styles.unitStat}>
                             <BarChart2 size={12} />
-                            혼란도 {cs?.score ?? 0}점
+                            이해도 {cs?.score ?? 0}점
                           </span>
                         </div>
                       </div>
