@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { Spinner as AstryxSpinner } from '@astryxdesign/core/Spinner'
 import { useAuthStore } from '@/stores/authStore'
 import { useStudentStore } from '@/stores/studentStore'
 import { lazy, Suspense } from 'react'
@@ -33,15 +34,16 @@ function StudentRoute({ children }: { children: React.ReactNode }) {
 
 function LoadingFallback() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100dvh' }}>
-      <div style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-        <div style={{
-          width: 32, height: 32, border: '3px solid var(--color-border)',
-          borderTopColor: 'var(--color-primary)', borderRadius: '50%',
-          animation: 'spin 0.6s linear infinite', margin: '0 auto 12px',
-        }} />
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100dvh',
+        background: 'var(--color-bg)',
+      }}
+    >
+      <AstryxSpinner size="lg" label="화면을 불러오는 중" />
     </div>
   )
 }

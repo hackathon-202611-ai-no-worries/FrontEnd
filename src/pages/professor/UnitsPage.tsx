@@ -151,21 +151,23 @@ export default function UnitsPage() {
                     <span className={styles.unitStat}><BarChart2 size={12} /> 이해도 {cs?.score ?? 0}점</span>
                   </div>
                 </div>
-                <button
-                  className={styles.supplementBtn}
-                  onClick={() => handleSupplement(u.id)}
-                  disabled={supplementLoading === u.id}
-                  title="AI 보충자료 생성"
-                >
-                  {supplementLoading === u.id ? <Loader2 size={16} className={styles.spinner} /> : <Sparkles size={16} />}
-                </button>
-                <button
-                  className={styles.deleteBtn}
-                  onClick={() => handleDelete(u.id)}
-                  title="단원 삭제"
-                >
-                  <Trash2 size={16} />
-                </button>
+                <div className={styles.unitActions}>
+                  <button
+                    className={styles.supplementBtn}
+                    onClick={() => handleSupplement(u.id)}
+                    disabled={supplementLoading === u.id}
+                    title="AI 보충자료 생성"
+                  >
+                    {supplementLoading === u.id ? <Loader2 size={16} className={styles.spinner} /> : <Sparkles size={16} />}
+                  </button>
+                  <button
+                    className={styles.deleteBtn}
+                    onClick={() => handleDelete(u.id)}
+                    title="단원 삭제"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
               </div>
             )
           })}

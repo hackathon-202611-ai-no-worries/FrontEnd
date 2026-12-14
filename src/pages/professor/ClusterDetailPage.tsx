@@ -35,7 +35,7 @@ export default function ClusterDetailPage() {
   const [generating, setGenerating] = useState(false)
   const [jobStatus, setJobStatus] = useState<string | null>(null)
   const [jobError, setJobError] = useState(false)
-  const [pdfLoading, setPdfLoading] = useState(false)
+  const [pdfLoading] = useState(false)
 
   useEffect(() => {
     if (!clusterId || !sessionId) return
@@ -233,7 +233,7 @@ export default function ClusterDetailPage() {
           다시 설명할 실마리 — AI가 관련 질문을 바탕으로 수업에서 참고할 초안을 준비해요.
         </p>
 
-        {drafts.map((d, idx) => (
+        {drafts.map((d) => (
           <div key={d.id} className={styles.draftCard}>
             <div className={styles.draftLabel}>
               <CheckCircle2 size={14} />
@@ -333,10 +333,10 @@ export default function ClusterDetailPage() {
               </div>
             </div>
             <div className={styles.formActions}>
-              <button type="button" style={{ background: 'var(--color-surface)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }} onClick={() => setShowForm(false)}>
+              <button type="button" className={styles.formCancel} onClick={() => setShowForm(false)}>
                 취소
               </button>
-              <button type="submit" style={{ background: 'var(--color-primary)', color: 'white' }}>
+              <button type="submit" className={styles.formSubmit}>
                 생성 시작
               </button>
             </div>

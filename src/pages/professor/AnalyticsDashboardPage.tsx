@@ -143,8 +143,8 @@ export default function AnalyticsDashboardPage() {
 
   const scoreColor = (score: number) => {
     if (score < 40) return 'var(--color-danger)'
-    if (score < 70) return 'var(--color-warning)'
-    return 'var(--color-text-muted)'
+    if (score < 70) return 'var(--color-warning-solid)'
+    return 'var(--color-primary)'
   }
 
   const scoreBadgeClass = (score: number) => {
@@ -292,38 +292,40 @@ export default function AnalyticsDashboardPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th onClick={() => handleSort('title')}>
-                단원명 {sortKey === 'title' ? (sortAsc ? '↑' : '↓') : ''}
-              </th>
-              <th onClick={() => handleSort('score')}>
-                이해도 {sortKey === 'score' ? (sortAsc ? '↑' : '↓') : ''}
-              </th>
-              <th>질문 수</th>
-              <th>관련 학생</th>
-              <th>미해결 비율</th>
-              <th>수업 횟수</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredRows.map((row) => (
-              <tr key={row.unitId}>
-                <td>{row.title}</td>
-                <td>
-                  <span className={`${styles.scoreBadge} ${scoreBadgeClass(row.score)}`}>
-                    {row.score}점
-                  </span>
-                </td>
-                <td>{row.questionCount || '—'}</td>
-                <td>{row.uniqueStudentCount ? `${row.uniqueStudentCount}명` : '—'}</td>
-                <td>{row.unresolvedRatio ? `${Math.round(row.unresolvedRatio * 100)}%` : '—'}</td>
-                <td>{row.sessionCount}회</td>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th onClick={() => handleSort('title')}>
+                  단원명 {sortKey === 'title' ? (sortAsc ? '↑' : '↓') : ''}
+                </th>
+                <th onClick={() => handleSort('score')}>
+                  이해도 {sortKey === 'score' ? (sortAsc ? '↑' : '↓') : ''}
+                </th>
+                <th>질문 수</th>
+                <th>관련 학생</th>
+                <th>미해결 비율</th>
+                <th>수업 횟수</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filteredRows.map((row) => (
+                <tr key={row.unitId}>
+                  <td>{row.title}</td>
+                  <td>
+                    <span className={`${styles.scoreBadge} ${scoreBadgeClass(row.score)}`}>
+                      {row.score}점
+                    </span>
+                  </td>
+                  <td>{row.questionCount || '—'}</td>
+                  <td>{row.uniqueStudentCount ? `${row.uniqueStudentCount}명` : '—'}</td>
+                  <td>{row.unresolvedRatio ? `${Math.round(row.unresolvedRatio * 100)}%` : '—'}</td>
+                  <td>{row.sessionCount}회</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   )

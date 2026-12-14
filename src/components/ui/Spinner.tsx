@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { Spinner as AstryxSpinner } from '@astryxdesign/core/Spinner'
 import styles from './Spinner.module.css'
 
 interface SpinnerProps {
@@ -6,12 +7,16 @@ interface SpinnerProps {
   className?: string
 }
 
+const SIZE_MAP = {
+  sm: 'sm',
+  md: 'lg',
+  lg: 'xl',
+} as const
+
 export function Spinner({ size = 'md', className }: SpinnerProps) {
   return (
-    <div
-      className={clsx(styles.spinner, styles[size], className)}
-      role="status"
-      aria-label="로딩 중"
-    />
+    <span className={clsx(styles.wrap, className)}>
+      <AstryxSpinner size={SIZE_MAP[size]} label="로딩 중" />
+    </span>
   )
 }
