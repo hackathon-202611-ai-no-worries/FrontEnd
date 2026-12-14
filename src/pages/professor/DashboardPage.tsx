@@ -107,12 +107,12 @@ export default function DashboardPage() {
           </div>
           {units.length > 0 && (
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: 6 }}>
+              <label className={styles.unitPickerLabel}>
                 연결할 단원 (선택)
               </label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <div className={styles.unitPickerGrid}>
                 {units.map((u) => (
-                  <label key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, cursor: 'pointer' }}>
+                  <label key={u.id} className={styles.unitChip}>
                     <input
                       type="checkbox"
                       checked={selectedUnitIds.includes(u.id)}

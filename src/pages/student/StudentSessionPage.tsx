@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Heart, Shield, TrendingUp, MessageSquare, Info, ChevronLeft, Plus, Send, User, Clock, Loader2, LogOut } from 'lucide-react'
+import { Heart, Shield, TrendingUp, MessageSquare, Info, ChevronLeft, Plus, Send, Clock, Loader2, LogOut } from 'lucide-react'
 import { api, ApiRequestError } from '@/lib/api'
 import { containsProfanity, isGreetingOrNoise } from '@/lib/profanityFilter'
 import { useSessionWs } from '@/hooks/useSessionWs'

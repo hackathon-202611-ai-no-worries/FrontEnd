@@ -180,12 +180,12 @@ export default function LiveSessionPage() {
               <span className={styles.endedStatLabel}>AI 질문 묶음</span>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+          <div className={styles.endedActions}>
             <button className={styles.backBtn} onClick={() => navigate(`/professor/session/${sessionId}/report`)}>
               <FileText size={16} />
               리포트 보기
             </button>
-            <button className={styles.backBtn} onClick={() => navigate('/professor/dashboard')} style={{ background: 'var(--color-surface)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}>
+            <button className={styles.backBtnSecondary} onClick={() => navigate('/professor/dashboard')}>
               <ArrowLeft size={16} />
               대시보드로
             </button>
@@ -281,7 +281,9 @@ export default function LiveSessionPage() {
     <>
     {qrPortal}
     <div className={styles.page}>
-      <BackButton label="대시보드로" fallbackPath="/professor/dashboard" />
+      <div className={styles.backRow}>
+        <BackButton label="대시보드로" fallbackPath="/professor/dashboard" />
+      </div>
       <div className={styles.topBar}>
         <div className={styles.topLeft}>
           <span className={styles.liveBadge}>

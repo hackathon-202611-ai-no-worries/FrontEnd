@@ -28,7 +28,7 @@ export default function SessionReportPage() {
   const [report, setReport] = useState<SessionReport | null>(null)
   const [loading, setLoading] = useState(true)
   const [reportError, setReportError] = useState(false)
-  const [pdfLoading, setPdfLoading] = useState(false)
+  const [pdfLoading] = useState(false)
   const [reportGenerating, setReportGenerating] = useState(false)
   const [reportGenStatus, setReportGenStatus] = useState<string | null>(null)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
